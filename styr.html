@@ -70,6 +70,7 @@ details p{margin:10px 0}code{word-break:break-all;color:var(--sun);font:inherit}
       return '<li><b>' + (H.qi < 0 || (open && !H.qi) ? '' : x.r) + '</b><span>' + E(x.a) + '</span><span>' + E(x.n) + '</span><span class="st ' + (x.has && open ? 'y' : '') + '">' +
         (H.qi < 0 ? '' : open ? (x.has ? 'Har svaret' : 'Tænker') : (x.d ? '+' + x.d + ' ' : '') + '<b>' + Quiz.pts(x.s) + '</b>') + '</span><button data-do="kick" data-id="' + E(x.id) + '">' + (sure === 'kick' + x.id ? 'Sikker?' : 'Fjern') + '</button></li>';
     }).join('') + '</ol></section><section class="wide"><details' + (openD ? ' open' : '') + '><summary>Links og ny start</summary><p>TV: <code>' + E(Quiz.link('').replace(/^https?:\/\//, '')) + '</code></p><p>Spillere: <code>' + E(Quiz.link('spil.html').replace(/^https?:\/\//, '')) + '</code></p><p>' +
+      (H.qi >= 0 && H.phase !== 'final' ? '<button class="act' + (sure === 'finish' ? ' sure' : '') + '" data-do="finish">' + (sure === 'finish' ? 'Tryk igen for at slutte' : 'Slut nu, og vis vinderne') + '</button>' : '') +
       '<button class="act' + (sure === 'again' ? ' sure' : '') + '" data-do="again">' + (sure === 'again' ? 'Tryk igen for at nulstille point' : 'Nyt spil med samme spillere') + '</button><button class="act' + (sure === 'wipe' ? ' sure' : '') + '" data-do="wipe">' + (sure === 'wipe' ? 'Tryk igen for at slette alle' : 'Ryd alt, også spillere') + '</button></p></details></section>';
     if (html !== old) { app.innerHTML = html; old = html; } time();
   }
@@ -90,6 +91,7 @@ details p{margin:10px 0}code{word-break:break-all;color:var(--sun);font:inherit}
     draw();
   });
   app.addEventListener('toggle', function (e) { openD = e.target.open; old = ''; }, true);
+  if (Quiz.demo) addEventListener('message', function (e) { if (e.source === parent && e.data && e.data.quiz === 'end' && host) host.demoEnd(); });
   start(key());
 })();
 </script></body></html>

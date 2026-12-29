@@ -139,6 +139,19 @@ function createHost(keys, onChange) {
       H.skip.push(H.qi);
       if (isLast()) { H.phase = 'final'; save(); } else ask(H.qi + 1);
     },
+    // Slut før tid: vis podiet med de point, der er nu.
+    finish: function () {
+      if (!ready || passive || H.phase === 'final' || H.qi < 0) return;
+      if (H.phase === 'question') H.skip.push(H.qi);
+      H.phase = 'final'; save();
+    },
+    // Kun til prøveudgaven: hop til slutscenen med opdigtede svar.
+    demoEnd: function () {
+      if (!Quiz.demo || !ready) return;
+      H.sid = uid();
+      for (var q = 0; q < QUESTIONS.length; q++) { H.ans[q] = {}; ids().forEach(function (p) { H.ans[q][p] = { c: Math.random() < .65 ? right(q) : (right(q) + 1) % 4, ms: 2000 + Math.random() * 18000 }; }); }
+      H.skip = []; H.qi = QUESTIONS.length - 1; H.phase = 'final'; save();
+    },
     kick: function (pid) { delete H.players[pid]; H.out.push(pid); bus.pub('p/' + pid, '', true); save(); },
     again: function () {
       clearAnswers();

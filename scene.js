@@ -50,8 +50,25 @@ var Scene = (function () {
     });
     return '<path d="' + t + '" fill="none" stroke="#062a2e" stroke-width="5"/>' + b;
   }
+  // Discokuglen og de lyspletter, den kaster rundt i stuen.
+  function dots() {
+    var t = '', c = ['#fff6e6', '#ffc94a', '#8fd0ff', '#f7a8d0'];
+    for (var i = 0; i < 70; i++) { var a = i * 2.4, q = 60 + Math.sqrt(i / 70) * 430; t += '<ellipse cx="' + (500 + q * Math.cos(a)).toFixed(0) + '" cy="' + (500 + q * Math.sin(a)).toFixed(0) + '" rx="' + (3 + i % 4) + '" ry="' + (2 + i % 3) + '" fill="' + c[i % 4] + '" opacity=".4"/>'; }
+    return '<svg viewBox="0 0 1000 1000" style="position:absolute">' + t + '</svg>';
+  }
+  function ball() {
+    var t = '<path d="M75 0V22" stroke="#fff6e6" stroke-width="3"/><circle cx="75" cy="92" r="70" fill="#3b4657"/>', c = ['#fff6e6', '#8fd0ff', '#c5d2e6', '#f7a8d0', '#93a4bd', '#ffc94a', '#dfe7f3'];
+    for (var y = -4; y <= 4; y++) { var w = Math.sqrt(1 - Math.pow(y / 4.8, 2)) * 68, n = 9;
+      for (var x = 0; x < n; x++) { var a = -Math.PI / 2 + Math.PI * x / n, b = a + Math.PI / n, x1 = 75 + w * Math.sin(a), x2 = 75 + w * Math.sin(b); t += '<rect x="' + (x1 + 1).toFixed(1) + '" y="' + (92 + y * 14 - 6) + '" width="' + Math.max(1, x2 - x1 - 2).toFixed(1) + '" height="12" fill="' + c[(x * 3 + (y + 4) * 5) % 7] + '"/>'; } }
+    return '<svg class="b" viewBox="0 0 150 170">' + t + '</svg>';
+  }
   var css = '#scene,#scene svg,#scene canvas,#scene i{position:fixed;left:0;top:0;width:100%;height:100%}#scene{z-index:-1;pointer-events:none}' +
-    '#scene i{background:#0b3d42;opacity:0;transition:opacity .8s}.calm #scene i{opacity:.86}' +
+    '#scene i{background:#0b3d42;opacity:0;transition:opacity .8s,background-color .6s}.calm #scene i{opacity:.86}.show #scene i{opacity:1;background:var(--bg)}.show #scene canvas,.fest #scene canvas{z-index:2}' +
+    '#disco{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;opacity:0;transition:opacity .5s;z-index:1}.show #disco{opacity:1}' +
+    '#disco .r{position:absolute;left:50%;top:7vh;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(rgba(255,255,255,.1) 0 9deg,transparent 9deg 18deg)}' +
+    '#disco .d{position:absolute;left:50%;top:7vh;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax}' +
+    '.show #disco .r{animation:spin 90s linear infinite}.show #disco .d{animation:spin 50s linear infinite reverse}@keyframes spin{to{transform:rotate(360deg)}}' +
+    '#disco svg.b{left:50%;top:0;width:15vh;height:17vh;margin-left:-7.5vh}@media(orientation:portrait){#disco svg.b{display:none}}' +
     '#crowd{transform-origin:960px 1080px;transition:transform .9s cubic-bezier(.5,0,.3,1)}.calm #crowd{transform:translateY(520px)}' +
     '@media(orientation:portrait){#crowd{transform:scale(.66)}}' +
     '.bob{animation:bob 2.2s ease-in-out infinite}.calm .bob,.calm .tw{animation:none}@keyframes bob{50%{transform:translateY(-12px)}}' +
@@ -64,11 +81,12 @@ var Scene = (function () {
     var W = cv.width, H = cv.height, calm = document.body.classList.contains('calm'), now = Date.now();
     if (calm && !sparks.length && !rockets.length) return;
     g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
-    if (!calm && now > next) { next = now + 700 + Math.random() * 1500; rockets.push({ x: W * (.06 + Math.random() * .88), y: H * .8, to: H * (.1 + Math.random() * .3), c: COL[Math.floor(Math.random() * 5)] }); }
+    if (!calm && now > next) { next = now + (fest ? 170 + Math.random() * 330 : 700 + Math.random() * 1500); rockets.push({ x: W * (.06 + Math.random() * .88), y: H * .8, to: H * (.08 + Math.random() * (fest ? .42 : .3)), c: COL[Math.floor(Math.random() * 5)] }); }
     rockets = rockets.filter(function (r) {
       r.y -= H * .017; g.fillStyle = '#ffe08a'; g.fillRect(r.x, r.y, 3, 6);
       if (r.y > r.to) return true;
-      var n = 34, v = 3 + Math.random() * 2.2;
+      if (sparks.length > 620) return false;
+      var n = fest ? 52 : 34, v = (fest ? 4.4 : 3) + Math.random() * (fest ? 4 : 2.2);
       for (var i = 0; i < n; i++) { var a = i * 2 * Math.PI / n, q = v * (i % 2 ? .6 : 1); sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, l: 1, c: i % 2 ? '#fff6e6' : r.c }); }
       return false;
     });
@@ -79,15 +97,43 @@ var Scene = (function () {
     });
     if (calm && !sparks.length) g.clearRect(0, 0, W, H);
   }
+  // Pokaler: guld, sølv og bronze
+  function cup(rank) {
+    var c = [['#ffc94a', '#fff0b8', '#d9921a'], ['#d3dde6', '#ffffff', '#8b9cab'], ['#e09a5e', '#ffd3a8', '#a45a24']][Math.min(rank, 3) - 1];
+    return '<g><path d="M26 16H4c0 26 8 40 28 42M94 16h22c0 26-8 40-28 42" fill="none" stroke="' + c[2] + '" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M22 4h76c0 44-10 72-32 78v14h-12V82C32 76 22 48 22 4z" fill="' + c[0] + '"/><path d="M32 12h12c0 26 3 44 12 58-16-8-24-30-24-58z" fill="' + c[1] + '"/><rect x="17" y="0" width="86" height="10" rx="5" fill="' + c[1] + '"/>' +
+      '<path d="M66 22l5 11 12 1-9 8 3 12-11-6-10 6 2-12-9-8 12-1z" fill="' + c[2] + '"/><path d="M40 96h40l6 16H34z" fill="' + c[2] + '"/></g>';
+  }
+  // En vinder, der løfter sin pokal over hovedet
+  function winner(emoji, rank, shirt) {
+    return '<svg class="win" viewBox="0 0 240 300"><path d="M48 300v-46c0-34 28-50 72-50s72 16 72 50v46z" fill="' + shirt + '"/><path d="M62 236L40 152L92 104M178 236L200 152L148 104" fill="none" stroke="' + shirt + '" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="92" cy="103" r="14" fill="#f3c7a2"/><circle cx="148" cy="103" r="14" fill="#f3c7a2"/><g transform="translate(60 0)">' + cup(rank) + '</g><circle cx="120" cy="170" r="45" fill="#fff6e6"/><text x="120" y="190" font-size="56" text-anchor="middle">' + emoji + '</text></svg>';
+  }
+  var fest = false;
   return {
+    cup: function (rank) { return '<svg class="cup" viewBox="0 0 120 114" aria-hidden="true">' + cup(rank) + '</svg>'; },
+    winner: winner,
+    // Slutscenen: tæt og stort fyrværkeri foran byen.
+    finale: function (on) { fest = !!on; document.body.classList.toggle('fest', fest); },
     calm: function (on) { document.body.classList.toggle('calm', !!on); },
+    // Farven for spørgsmål nr. qi. -1 slukker showet.
+    show: function (qi) {
+      var c = document.body.classList; c.toggle('show', qi >= 0);
+      for (var i = 0; i < 5; i++) c.toggle('show' + i, qi >= 0 && qi % 5 === i);
+    },
+    boom: function () {
+      if (still || !cv) return;
+      for (var k = 0; k < 5; k++) setTimeout(function () {
+        rockets.push({ x: cv.width * (.08 + Math.random() * .84), y: cv.height * .45, to: cv.height * (.42 - Math.random() * .3), c: COL[Math.floor(Math.random() * 5)] });
+      }, k * 260);
+    },
     mount: function () {
       var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       var d = document.createElement('div'); d.id = 'scene'; d.setAttribute('aria-hidden', 'true');
       var svg = '<svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice">';
       d.innerHTML = svg + '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#062a2e"/><stop offset=".55" stop-color="#0b3d42"/><stop offset=".85" stop-color="#2b6a68"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#sky)"/>' +
         (still ? burst(1660, 210, 130, '#ff7a66') + burst(1010, 160, 95, '#8fd0ff') + burst(190, 230, 105, '#f7a8d0') : '') + '</svg><canvas></canvas>' +
-        svg + town() + lights() + '<g id="crowd">' + P.map(person).join('') + '</g></svg><i></i>';
+        svg + town() + lights() + '<g id="crowd">' + P.map(person).join('') + '</g></svg><i></i><div id="disco"><div class="r"></div><div class="d">' + dots() + '</div>' + ball() + '</div>';
       document.body.insertBefore(d, document.body.firstChild);
       cv = d.querySelector('canvas'); g = cv.getContext('2d');
       function size() { var r = innerWidth / Math.max(innerHeight, 1); cv.height = 540; cv.width = Math.round(540 * r); }
