@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Styr quizzen</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{font-size:17px;padding-bottom:130px}
+main{max-width:1000px;margin:0 auto;padding:18px;display:grid;grid-gap:28px}
+@media(min-width:820px){main.on{grid-template-columns:1.1fr 1fr;align-items:start}main.on .wide{grid-column:1/-1}}
+h1{font-size:30px;line-height:1.1}h2{font-size:21px;margin-bottom:12px}
+.dim{color:var(--dim)}
+.q{font-size:26px;line-height:1.15;margin:6px 0 16px}
+.o{display:grid;grid-gap:7px}
+.o li{padding:10px 14px;border-radius:10px;background:var(--soft);display:flex;justify-content:space-between}
+.o li.yes{background:var(--sun);color:var(--deep);font-weight:800}
+.link{background:none;text-decoration:underline;padding:12px 0;font-size:16px;font-weight:500}
+.ppl li{display:grid;grid-template-columns:28px 34px 1fr auto auto;align-items:center;grid-gap:4px;padding:5px 0;border-top:1px solid var(--soft);font-size:18px}
+.ppl .st{color:var(--dim);font-size:15px;padding-right:10px}.ppl .st.y{color:var(--sun)}
+.ppl button{background:none;color:var(--dim);font-size:15px;font-weight:500;padding:11px 0 11px 12px;text-decoration:underline}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--deep);padding:14px 18px 18px}
+.bar button{display:block;width:100%;max-width:964px;margin:0 auto;background:var(--sun);color:var(--deep);font-size:23px;padding:19px;border-radius:14px}
+.bar button:disabled{opacity:.4}
+input{width:100%;font-size:20px;padding:14px;border-radius:12px;border:3px solid var(--paper);background:var(--deep);margin:14px 0}
+.act{background:var(--soft);padding:14px 16px;border-radius:12px;font-size:17px;margin:0 8px 8px 0}
+.act.sure{background:var(--coral);color:var(--deep)}
+.warn{background:var(--coral);color:var(--deep);padding:14px 16px;border-radius:12px}
+details summary{font-weight:800;font-size:19px;cursor:pointer;padding:8px 0}
+details p{margin:10px 0}code{word-break:break-all;color:var(--sun);font:inherit}
+</style></head><body><main id="app"></main><div class="bar" hidden><button id="next"></button></div>
+<p class="off" id="off" hidden style="bottom:110px">Forbindelsen er væk. Prøver igen.</p>
+<script src="vendor/mqtt.min.js"></script><script src="vendor/nacl.min.js"></script>
+<script src="config.js"></script><script src="questions.js"></script><script src="common.js"></script><script src="host.js"></script>
+<script>
+(function () {
+  var E = Quiz.esc, app = document.getElementById('app'), bar = document.querySelector('.bar'), next = document.getElementById('next'), show = false, sure = '', host, openD = false, old = '';
+  function key() { return Quiz.demo ? 'demo' : decodeURIComponent(location.hash.slice(1)) || Quiz.store('key') || ''; }
+  function login(bad) {
+    app.innerHTML = '<form><h1>Kun for værten</h1><p class="dim" style="margin-top:8px">' + (bad ? 'Nøglen passer ikke. Tjek, at du har fået det hele med.' : 'Skriv din værtsnøgle, eller åbn dit hemmelige link.') + '</p><input id="k" aria-label="Værtsnøgle" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="act">Åbn styringen</button></form>';
+    app.querySelector('form').onsubmit = function (e) { e.preventDefault(); start(document.getElementById('k').value, true); };
+  }
+  function start(k, typed) {
+    var keys = k && Quiz.hostKeys(k);
+    if (!keys || !keys.ok) return login(!!k);
+    Quiz.store('key', k.trim().toLowerCase()); if (typed) location.hash = k.trim().toLowerCase();
+    app.className = 'on'; app.innerHTML = '<p>Henter quizzen …</p>'; Quiz.stayAwake();
+    host = createHost(keys, function (h) { if (host) draw(); }); setInterval(time, 250); setTimeout(draw, 400);
+  }
+  var labels = { lobby: 'Start quizzen', question: 'Vis svaret nu', reveal: 'Vis stillingen', score: 'Næste spørgsmål', final: 'Quizzen er slut' };
+  function draw() {
+    document.getElementById('off').hidden = host.up();
+    if (!host.ready) return;
+    var H = host.H, S = host.pub(), n = S.players.length, open = H.phase === 'question';
+    bar.hidden = host.passive;
+    next.textContent = H.phase === 'lobby' && !n ? 'Venter på spillere' : H.phase === 'reveal' && S.last ? 'Vis vinderne' : labels[H.phase];
+    next.disabled = H.phase === 'final' || (H.phase === 'lobby' && !n);
+    var k = S.players.filter(function (x) { return x.has; }).length;
+    var html = host.passive ? '<div class="wide warn"><b>Quizzen styres fra en anden enhed lige nu.</b><p><button class="link" data-do="take">Styr den herfra i stedet</button></p></div>' : '';
+    html += '<section>';
+    if (H.phase === 'lobby') html += '<h1>Klar til start</h1><p class="dim" style="margin-top:8px">' + QUESTIONS.length + ' spørgsmål. Tryk start, når alle står på listen og på TV’et.</p>';
+    else if (H.phase === 'final') html += '<h1>' + (n ? E(S.players[0].n) + ' vandt' : 'Quizzen er slut') + '</h1><p class="dim" style="margin-top:8px">Vinderne vises på TV’et. Du kan starte forfra nedenfor.</p>';
+    else {
+      html += '<p class="dim">Spørgsmål ' + (H.qi + 1) + ' af ' + S.n + '. <span id="time"></span></p><h1 class="q">' + E(S.q.q) + '</h1><ul class="o">' + S.q.a.map(function (a, i) {
+        var yes = open ? show && a === QUESTIONS[H.qi].a[0] : i === S.right, c = S.players.filter(function (x) { return x.c === i; }).length;
+        return '<li class="' + (yes ? 'yes' : '') + '"><span>' + Quiz.L[i] + '. ' + E(a) + '</span><span>' + (open ? '' : c || '') + '</span></li>';
+      }).join('') + '</ul>';
+      if (open) html += '<button class="link" data-do="show">' + (show ? 'Skjul det rigtige svar' : 'Vis det rigtige svar for mig') + '</button><br><button class="link" data-do="skip">Spring spørgsmålet over</button>';
+    }
+    html += '</section><section><h2>' + (H.phase === 'lobby' ? (n === 1 ? '1 er med' : n + ' er med') : open ? k + ' af ' + n + ' har svaret' : 'Stillingen') + '</h2><ol class="ppl">' + S.players.map(function (x) {
+      return '<li><b>' + (H.qi < 0 || (open && !H.qi) ? '' : x.r) + '</b><span>' + E(x.a) + '</span><span>' + E(x.n) + '</span><span class="st ' + (x.has && open ? 'y' : '') + '">' +
+        (H.qi < 0 ? '' : open ? (x.has ? 'Har svaret' : 'Tænker') : (x.d ? '+' + x.d + ' ' : '') + '<b>' + Quiz.pts(x.s) + '</b>') + '</span><button data-do="kick" data-id="' + E(x.id) + '">' + (sure === 'kick' + x.id ? 'Sikker?' : 'Fjern') + '</button></li>';
+    }).join('') + '</ol></section><section class="wide"><details' + (openD ? ' open' : '') + '><summary>Links og ny start</summary><p>TV: <code>' + E(Quiz.link('').replace(/^https?:\/\//, '')) + '</code></p><p>Spillere: <code>' + E(Quiz.link('spil.html').replace(/^https?:\/\//, '')) + '</code></p><p>' +
+      '<button class="act' + (sure === 'again' ? ' sure' : '') + '" data-do="again">' + (sure === 'again' ? 'Tryk igen for at nulstille point' : 'Nyt spil med samme spillere') + '</button><button class="act' + (sure === 'wipe' ? ' sure' : '') + '" data-do="wipe">' + (sure === 'wipe' ? 'Tryk igen for at slette alle' : 'Ryd alt, også spillere') + '</button></p></details></section>';
+    if (html !== old) { app.innerHTML = html; old = html; } time();
+  }
+  function time() {
+    var t = document.getElementById('time'); if (!t || !host.ready) return;
+    var H = host.H, d = Date.now();
+    t.textContent = H.phase !== 'question' ? '' : d < H.startAt ? 'Alle læser spørgsmålet.' : Math.max(0, Math.ceil((H.endsAt - d) / 1000)) + ' sekunder tilbage.';
+  }
+  next.onclick = function () { show = false; sure = ''; host.next(); draw(); };
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-do]'); if (!b) return;
+    var a = b.getAttribute('data-do'), id = b.getAttribute('data-id') || '';
+    if (a === 'show') show = !show;
+    else if (a === 'take') host.take();
+    else if (a === 'skip') { show = false; host.skip(); }
+    else if (sure === a + id) { sure = ''; if (a === 'kick') host.kick(id); else { host[a](); openD = false; } }
+    else { sure = a + id; setTimeout(function () { if (sure === a + id) { sure = ''; draw(); } }, 3500); }
+    draw();
+  });
+  app.addEventListener('toggle', function (e) { openD = e.target.open; old = ''; }, true);
+  start(key());
+})();
+</script></body></html>

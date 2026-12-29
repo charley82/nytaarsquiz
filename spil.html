@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vær med i quizzen</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{min-height:100vh;min-height:100dvh;font-size:18px;touch-action:manipulation}
+#app{max-width:520px;margin:0 auto;padding:20px 18px 24px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+h1{font-size:44px;line-height:1;letter-spacing:-.02em;margin:12px 0 22px}
+label,.lab{display:block;font-weight:800;margin-bottom:8px}
+input{width:100%;font-size:24px;font-weight:800;padding:14px 16px;border-radius:14px;border:3px solid var(--paper);background:var(--deep);margin-bottom:22px}
+.av{display:grid;grid-template-columns:repeat(6,1fr);grid-gap:8px;margin-bottom:24px}
+.av button{font-size:28px;line-height:1;padding:10px 0;border-radius:12px;background:var(--soft)}
+.av button[aria-pressed=true]{background:var(--paper)}
+.go{background:var(--sun);color:var(--deep);font-size:23px;padding:18px;border-radius:14px;width:100%}
+.go:disabled{opacity:.45}
+.mid{margin:auto 0;text-align:center}
+.hey{background:var(--deep);border-radius:22px;padding:20px 20px 28px;margin:10vh 0 auto}
+.mid .big{font-size:88px;line-height:1.1}
+.mid h2{font-size:36px;line-height:1.1;margin:8px 0 10px}
+.mid p{color:var(--paper)}
+.meta{display:flex;justify-content:space-between;color:var(--dim);font-size:16px}
+.t{height:14px;border-radius:9px;background:var(--deep);overflow:hidden;margin:10px 0 18px}
+.t div{height:100%;background:var(--coral);transform-origin:left}
+.q{font-size:28px;line-height:1.12;margin-bottom:20px}
+.a{display:grid;grid-gap:12px;margin-top:auto;grid-auto-rows:minmax(84px,1fr);flex:1;max-height:480px}
+.a button{border-radius:14px;font-size:22px;line-height:1.1;text-align:left;display:grid;grid-template-columns:54px 1fr;align-items:center;padding:10px 14px 10px 0}
+.a button span:first-child{font-size:27px;text-align:center}
+.a button:disabled{cursor:default}
+.a.done button{opacity:.25}.a.done button.me{opacity:1;box-shadow:0 0 0 4px var(--paper)}
+.a.wait button{background:var(--soft);color:transparent}
+.note{text-align:center;min-height:28px;margin-top:14px;font-weight:800}
+.res{border-radius:18px;padding:30px 20px;color:var(--deep);background:var(--paper)}
+.res.ok{background:var(--sun)}
+.res p{color:inherit}.res b.p{display:block;font-size:64px;line-height:1.1}
+.place{margin-top:22px;font-size:22px;color:var(--paper)!important}
+.list.end{background:var(--deep);border-radius:16px;padding:8px 4px;font-size:18px}
+.list li{display:grid;grid-template-columns:30px 38px 1fr auto;align-items:center;padding:9px 12px;border-radius:12px;font-size:19px}
+.list li.me{background:var(--paper);color:var(--deep);font-weight:800}
+.sub.end{margin-top:0;color:var(--paper)!important;background:var(--deep);border-radius:12px;padding:10px;margin:10px 0}.end{font-size:19px!important}
+.sub{color:var(--dim);margin-top:auto;padding-top:18px;text-align:center;font-size:16px}
+@media (max-height:640px){.a{grid-auto-rows:minmax(64px,1fr)}.q{font-size:24px;margin-bottom:14px}h1{font-size:36px}}
+</style></head><body><main id="app"></main>
+<p class="off" id="off" hidden>Forbindelsen er væk. Prøver igen.</p>
+<script src="vendor/mqtt.min.js"></script><script src="vendor/nacl.min.js"></script>
+<script src="config.js"></script><script src="common.js"></script><script src="scene.js"></script>
+<script>
+(function () {
+  var E = Quiz.esc, app = document.getElementById('app'), S = null, key = '', mine = null, sentAt = 0;
+  var AV = ['🎉','🎈','🚀','⭐','🎩','👑','🦄','🐸','🐼','🦊','🐧','🦁','🐙','🐢','🦖','🐝','🍕','🍩','🍓','⚽','🎸','🤖','👻','😎'];
+  var me = Quiz.store('me') || { id: '', n: '', a: AV[Math.floor(Math.random() * AV.length)], g: '', on: false };
+  function id() { return Math.random().toString(36).slice(2, 12); }
+  function $(s) { return app.querySelector(s); }
+  function set(html, k) { if (k !== key) { app.innerHTML = html; key = k; scrollTo(0, 0); return true; } return false; }
+  function keep() { Quiz.store('me', me); }
+
+  function form(msg) {
+    if (!set('<h1>' + E(CFG.title) + '</h1><form autocomplete="off">' + (msg ? '<p style="margin-bottom:18px">' + E(msg) + '</p>' : '') +
+      '<label for="n">Hvad hedder du?</label><input id="n" maxlength="14" autocapitalize="words" enterkeyhint="done"><p class="lab">Vælg din figur</p><div class="av">' +
+      AV.map(function (a) { return '<button type="button" aria-label="Figur ' + a + '" aria-pressed="' + (a === me.a) + '">' + a + '</button>'; }).join('') +
+      '</div><button class="go">Vær med</button></form>', 'form')) return;
+    var n = $('#n'), go = $('.go'); n.value = me.n;
+    function chk() { go.disabled = !n.value.trim(); } n.oninput = chk; chk();
+    [].forEach.call(app.querySelectorAll('.av button'), function (b) {
+      b.onclick = function () { me.a = b.textContent; [].forEach.call(app.querySelectorAll('.av button'), function (x) { x.setAttribute('aria-pressed', x === b); }); };
+    });
+    $('form').onsubmit = function (e) {
+      e.preventDefault(); if (!n.value.trim()) return;
+      me = { id: id(), n: n.value.trim(), a: me.a, g: S ? S.g : '', on: true }; keep(); sendMe(); n.blur(); draw();
+    };
+  }
+  function sendMe() { sentAt = Date.now(); F.bus.pub('p/' + me.id, JSON.stringify({ n: me.n, a: me.a, g: me.g }), true); }
+  function mid(big, h, p, k) { set('<div class="mid hey"><div class="big">' + E(big) + '</div><h2>' + E(h) + '</h2><p>' + E(p) + '</p></div>', k + h + p); }
+  function I() { return S && S.players.filter(function (x) { return x.id === me.id; })[0]; }
+
+  function draw() {
+    var i0 = I(), p = S && S.phase; Scene.calm(!me.on || (i0 && p !== 'lobby' && p !== 'final'));
+    if (!me.on) return form();
+    if (S && me.g && me.g !== S.g) { me.on = false; me.g = ''; keep(); return form('Et nyt spil er i gang. Meld dig til igen.'); }
+    if (S && S.out.indexOf(me.id) >= 0) { me.on = false; keep(); return form('Værten har fjernet dig fra spillet. Du kan melde dig til igen.'); }
+    var i = I();
+    if (!i) return mid(me.a, 'Et øjeblik, ' + me.n, S ? 'Vi finder en plads til dig.' : 'Vi venter på, at værten åbner quizzen.', 'w');
+    if (!me.g) { me.g = S.g; keep(); }
+    if (S.phase === 'lobby') return mid(me.a, 'Du er med, ' + i.n + '!', S.players.length === 1 ? 'Du er den første. Kig op på TV’et.' : 'I er ' + S.players.length + ' med nu. Kig op på TV’et.', 'l');
+    if (S.phase === 'question') return ask(i);
+    if (S.phase === 'reveal') return result(i);
+    board(i);
+  }
+  function ask(i) {
+    var k = 'q' + S.sid + S.qi;
+    if (set('<div class="meta"><span>Spørgsmål ' + (S.qi + 1) + ' af ' + S.n + '</span><b class="s"></b></div><div class="t"><div></div></div><h2 class="q">' + E(S.q.q) + '</h2><div class="a wait">' +
+      S.q.a.map(function (a, n) { return '<button class="c' + n + '" disabled><span>' + Quiz.L[n] + '</span><span>' + E(a) + '</span></button>'; }).join('') + '</div><p class="note"></p>', k)) {
+      if (!mine || mine.k !== k) mine = Quiz.store('ans'); if (!mine || mine.k !== k) mine = null;
+      [].forEach.call(app.querySelectorAll('.a button'), function (b, n) {
+        b.onclick = function () {
+          var ms = F.now() - S.startAt;
+          if (mine || S.phase !== 'question' || ms < 0 || F.now() > S.endsAt) return;
+          mine = { k: k, c: n, ms: ms, t: 'a/' + S.sid + '/' + S.qi + '/' + me.id }; Quiz.store('ans', mine);
+          sendAns(); if (navigator.vibrate) navigator.vibrate(30); tick();
+        };
+      });
+      tick();
+    }
+  }
+  function sendAns() { sentAt = Date.now(); F.bus.pub(mine.t, JSON.stringify({ c: mine.c, ms: mine.ms }), true); }
+  function place(i) {
+    var same = S.players.filter(function (x) { return x.r === i.r; }).length > 1;
+    return (same ? 'Du deler ' : 'Du ligger på ') + i.r + '. plads med ' + Quiz.pts(i.s) + ' point';
+  }
+  function result(i) {
+    var ok = i.d > 0;
+    set('<div class="mid"><div class="res' + (ok ? ' ok' : '') + '"><h2>' + (ok ? 'Rigtigt!' : i.c < 0 ? 'Tiden løb ud' : 'Ikke denne gang') + '</h2>' +
+      (ok ? '<b class="p">+' + i.d + '</b><p>Du svarede på ' + (i.ms / 1000).toFixed(1).replace('.', ',') + ' sekunder</p>' : '<p>Det rigtige svar er</p><h2>' + E(S.q.a[S.right]) + '</h2>') +
+      '</div><p class="place">' + place(i) + '</p></div>', 'r' + S.sid + S.qi + i.d + i.c + i.r);
+  }
+  function board(i) {
+    var end = S.phase === 'final';
+    set('<h1>' + (end ? (i.r === 1 ? 'Du vandt!' : 'Du blev nr. ' + i.r) : 'Stillingen') + '</h1><ol class="list' + (end ? ' end' : '') + '">' + S.players.map(function (x) {
+      return '<li class="' + (x.id === me.id ? 'me' : '') + '"><b>' + x.r + '</b><span>' + E(x.a) + '</span><span>' + E(x.n) + '</span><b>' + Quiz.pts(x.s) + '</b></li>';
+    }).join('') + '</ol><p class="sub' + (end ? ' end' : '') + '">' + (end ? 'Tak for kampen, og godt nytår!' : 'Næste spørgsmål kommer, når værten er klar.') + '</p>', 'b' + S.phase + S.v);
+  }
+  function tick() {
+    var now = F.now(), i = I();
+    // Send igen, hvis værten ikke har kvitteret.
+    if (me.on && S && !i && S.out.indexOf(me.id) < 0 && Date.now() - sentAt > 2500) sendMe();
+    if (!S || S.phase !== 'question' || !$('.a')) return;
+    if (mine && i && !i.has && Date.now() - sentAt > 2500) sendAns();
+    var read = now < S.startAt, left = Math.max(0, S.endsAt - now);
+    $('.a').className = 'a' + (read ? ' wait' : mine || !left ? ' done' : '');
+    [].forEach.call(app.querySelectorAll('.a button'), function (b, n) { b.disabled = read || !!mine || !left; if (mine && mine.c === n && !b.classList.contains('me')) b.classList.add('me'); });
+    $('.t div').style.transform = 'scaleX(' + (read ? 1 : left / (S.endsAt - S.startAt)) + ')';
+    $('.s').textContent = read ? '' : Math.ceil(left / 1000) + ' sek.';
+    $('.note').textContent = read ? 'Læs spørgsmålet. Svarene kommer om ' + Math.ceil((S.startAt - now) / 1000) : mine ? 'Dit svar er låst. Vi venter på de andre.' : left ? '' : 'Tiden er gået';
+  }
+  Quiz.stayAwake(); Scene.mount();
+  var F = Quiz.follow([], function (s) { S = s; draw(); }, function (up) { document.getElementById('off').hidden = up; });
+  setInterval(tick, 100); draw();
+})();
+</script></body></html>
