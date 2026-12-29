@@ -28,7 +28,7 @@ input{width:100%;font-size:20px;padding:14px;border-radius:12px;border:3px solid
 details summary{font-weight:800;font-size:19px;cursor:pointer;padding:8px 0}
 details p{margin:10px 0}code{word-break:break-all;color:var(--sun);font:inherit}
 </style></head><body><main id="app"></main><div class="bar" hidden><button id="next"></button></div>
-<p class="off" id="off" hidden style="bottom:110px">Forbindelsen er væk. Prøver igen.</p>
+<p class="off" id="off" hidden>Forbindelsen er væk. Prøver igen.</p>
 <script src="vendor/mqtt.min.js"></script><script src="vendor/nacl.min.js"></script>
 <script src="config.js"></script><script src="questions.js"></script><script src="common.js"></script><script src="host.js"></script>
 <script>
@@ -66,6 +66,7 @@ details p{margin:10px 0}code{word-break:break-all;color:var(--sun);font:inherit}
       }).join('') + '</ul>';
       if (open) html += '<button class="link" data-do="show">' + (show ? 'Skjul det rigtige svar' : 'Vis det rigtige svar for mig') + '</button><br><button class="link" data-do="skip">Spring spørgsmålet over</button>';
     }
+    html += '<p style="margin-top:14px"><button class="act" data-do="sound">' + (H.mute ? 'Slå lyden til på TV’et' : 'Slå lyden fra på TV’et') + '</button></p>';
     html += '</section><section><h2>' + (H.phase === 'lobby' ? (n === 1 ? '1 er med' : n + ' er med') : open ? k + ' af ' + n + ' har svaret' : 'Stillingen') + '</h2><ol class="ppl">' + S.players.map(function (x) {
       return '<li><b>' + (H.qi < 0 || (open && !H.qi) ? '' : x.r) + '</b><span>' + E(x.a) + '</span><span>' + E(x.n) + '</span><span class="st ' + (x.has && open ? 'y' : '') + '">' +
         (H.qi < 0 ? '' : open ? (x.has ? 'Har svaret' : 'Tænker') : (x.d ? '+' + x.d + ' ' : '') + '<b>' + Quiz.pts(x.s) + '</b>') + '</span><button data-do="kick" data-id="' + E(x.id) + '">' + (sure === 'kick' + x.id ? 'Sikker?' : 'Fjern') + '</button></li>';
@@ -84,7 +85,7 @@ details p{margin:10px 0}code{word-break:break-all;color:var(--sun);font:inherit}
     var b = e.target.closest('[data-do]'); if (!b) return;
     var a = b.getAttribute('data-do'), id = b.getAttribute('data-id') || '';
     if (a === 'show') show = !show;
-    else if (a === 'take') host.take();
+    else if (a === 'take') host.take(); else if (a === 'sound') host.sound();
     else if (a === 'skip') { show = false; host.skip(); }
     else if (sure === a + id) { sure = ''; if (a === 'kick') host.kick(id); else { host[a](); openD = false; } }
     else { sure = a + id; setTimeout(function () { if (sure === a + id) { sure = ''; draw(); } }, 3500); }

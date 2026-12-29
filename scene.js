@@ -81,10 +81,11 @@ var Scene = (function () {
     var W = cv.width, H = cv.height, calm = document.body.classList.contains('calm'), now = Date.now();
     if (calm && !sparks.length && !rockets.length) return;
     g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
-    if (!calm && now > next) { next = now + (fest ? 170 + Math.random() * 330 : 700 + Math.random() * 1500); rockets.push({ x: W * (.06 + Math.random() * .88), y: H * .8, to: H * (.08 + Math.random() * (fest ? .42 : .3)), c: COL[Math.floor(Math.random() * 5)] }); }
+    if (!calm && now > next) { next = now + (fest ? 170 + Math.random() * 330 : 700 + Math.random() * 1500); if (api.onRocket) api.onRocket(); rockets.push({ x: W * (.06 + Math.random() * .88), y: H * .8, to: H * (.08 + Math.random() * (fest ? .42 : .3)), c: COL[Math.floor(Math.random() * 5)] }); }
     rockets = rockets.filter(function (r) {
       r.y -= H * .017; g.fillStyle = '#ffe08a'; g.fillRect(r.x, r.y, 3, 6);
       if (r.y > r.to) return true;
+      if (api.onBurst) api.onBurst(r.x / W * 2 - 1);
       if (sparks.length > 620) return false;
       var n = fest ? 52 : 34, v = (fest ? 4.4 : 3) + Math.random() * (fest ? 4 : 2.2);
       for (var i = 0; i < n; i++) { var a = i * 2 * Math.PI / n, q = v * (i % 2 ? .6 : 1); sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, l: 1, c: i % 2 ? '#fff6e6' : r.c }); }
@@ -110,7 +111,7 @@ var Scene = (function () {
       '<circle cx="92" cy="103" r="14" fill="#f3c7a2"/><circle cx="148" cy="103" r="14" fill="#f3c7a2"/><g transform="translate(60 0)">' + cup(rank) + '</g><circle cx="120" cy="170" r="45" fill="#fff6e6"/><text x="120" y="190" font-size="56" text-anchor="middle">' + emoji + '</text></svg>';
   }
   var fest = false;
-  return {
+  var api = {
     cup: function (rank) { return '<svg class="cup" viewBox="0 0 120 114" aria-hidden="true">' + cup(rank) + '</svg>'; },
     winner: winner,
     // Slutscenen: tæt og stort fyrværkeri foran byen.
@@ -141,4 +142,5 @@ var Scene = (function () {
       if (!still) requestAnimationFrame(frame);
     }
   };
+  return api;
 })();

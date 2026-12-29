@@ -11,7 +11,7 @@ button{cursor:pointer;border:0}
 :focus-visible{outline:4px solid var(--paper);outline-offset:3px}
 .c0{background:var(--coral)}.c1{background:var(--sun)}.c2{background:var(--pink)}.c3{background:var(--sky)}
 .c0,.c1,.c2,.c3{color:var(--deep)}
-.off{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--paper);color:var(--deep);padding:8px 16px;border-radius:99px;font-size:15px;z-index:9;white-space:nowrap}
+.off{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:var(--paper);color:var(--deep);padding:8px 16px;border-radius:99px;font-size:15px;z-index:9;white-space:nowrap}
 /* Showet: hvert spørgsmål har sin egen farve. Farverne skifter i ring. */
 .show{--dim:#fff6e6;--soft:rgba(0,0,0,.3)}
 .show0{--bg:#b0124d;--night:#b0124d}.show1{--bg:#5b1b93;--night:#5b1b93}.show2{--bg:#b93610;--night:#b93610}.show3{--bg:#0b6470;--night:#0b6470}.show4{--bg:#2340ad;--night:#2340ad}

@@ -37,7 +37,7 @@ function createHost(keys, onChange) {
 
   function publicState() {
     var upTo = closed(), now = ranks(upTo), was = ranks(upTo - 1), an = H.ans[H.qi] || {}, open = H.phase === 'question';
-    var s = { v: H.v, h: me, g: H.g, sid: H.sid, phase: H.phase, qi: H.qi, n: QUESTIONS.length, startAt: H.startAt, endsAt: H.endsAt, out: H.out,
+    var s = { v: H.v, h: me, g: H.g, sid: H.sid, phase: H.phase, qi: H.qi, n: QUESTIONS.length, startAt: H.startAt, endsAt: H.endsAt, out: H.out, mute: !!H.mute,
       players: ids().map(function (p) {
         var a = an[p], o = { id: p, n: H.players[p].n, a: H.players[p].a, s: now.t[p], r: now.r[p] };
         if (H.qi >= 0) { o.pr = was.r[p]; o.has = !!a; }
@@ -155,9 +155,10 @@ function createHost(keys, onChange) {
     kick: function (pid) { delete H.players[pid]; H.out.push(pid); bus.pub('p/' + pid, '', true); save(); },
     again: function () {
       clearAnswers();
-      var g = H.g, out = H.out, p = H.players; H = fresh(p); H.g = g; H.out = out; save();
+      var g = H.g, out = H.out, p = H.players; var mu = H.mute; H = fresh(p); H.mute = mu; H.g = g; H.out = out; save();
     },
-    wipe: function () { clearAnswers(); ids().forEach(function (p) { bus.pub('p/' + p, '', true); }); H = fresh(); save(); },
+    wipe: function () { clearAnswers(); ids().forEach(function (p) { bus.pub('p/' + p, '', true); }); var mu = H.mute; H = fresh(); H.mute = mu; save(); },
+    sound: function () { if (!ready || passive) return; H.mute = !H.mute; save(); },
     take: function () { claim = Date.now(); passive = false; if (remote && remote.v > H.v) H = remote; lastTick = 0; save(); }
   };
   function clearAnswers() {

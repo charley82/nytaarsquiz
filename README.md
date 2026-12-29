@@ -17,6 +17,11 @@ Settings → Pages → Deploy from a branch → `main` og `/ (root)`.
 Alt ligger i `questions.js`. Det rigtige svar skrives altid først. Svarene blandes automatisk.
 Tid og point står i `config.js`.
 
+## Lyd
+
+TV-siden spiller musik og fyrværkeri. Tryk OK på TV'et én gang for at slå lyden til. Filerne i `lyd/` er lavet til
+denne quiz og er ikke taget fra andre.
+
 ## Sådan hænger det sammen
 
 Værtens side er motoren og skal være åben under quizzen. Siderne taler sammen gennem to
