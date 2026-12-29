@@ -97,7 +97,7 @@ body{display:grid;align-items:center}
 <script src="config.js"></script><script src="common.js"></script><script src="scene.js"></script>
 <script>
 (function () {
-  var boomed = '', E = Quiz.esc, stage = document.getElementById('stage'), key = '', seen = {}, S = null;
+  var online = true, boomed = '', E = Quiz.esc, stage = document.getElementById('stage'), key = '', seen = {}, S = null;
   function fit() { document.documentElement.style.fontSize = Math.min(innerWidth / 120, innerHeight / 67.5) + 'px'; }
   addEventListener('resize', fit); fit(); Quiz.stayAwake(); Scene.mount();
   document.addEventListener('click', function () {
@@ -200,7 +200,12 @@ body{display:grid;align-items:center}
     document.body.classList.toggle('hurry', !read && left > 0 && left <= 7000);
     Quiz.setClock(stage, read ? 1 : left / (S.endsAt - S.startAt));
   }
-  var F = Quiz.follow([], function (s) { S = s; draw(); }, function (up) { document.getElementById('off').hidden = up; });
+  var F = Quiz.follow([], function (s) { S = s; draw(); }, function (up) { online = up; });
+  setInterval(function () {
+    var o = document.getElementById('off');
+    o.hidden = online && F.host();
+    o.textContent = online ? 'Styringssiden er ikke åben. Værten skal åbne den, før spillet kan køre.' : 'Forbindelsen er væk. Prøver igen.';
+  }, 500);
   setInterval(tick, 100); draw();
 })();
 </script></body></html>

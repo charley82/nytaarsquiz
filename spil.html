@@ -55,7 +55,7 @@ input{width:100%;font-size:24px;font-weight:800;padding:14px 16px;border-radius:
 <script src="config.js"></script><script src="common.js"></script><script src="scene.js"></script>
 <script>
 (function () {
-  var E = Quiz.esc, app = document.getElementById('app'), S = null, key = '', mine = null, sentAt = 0, endSid = '', endAt = 0;
+  var E = Quiz.esc, app = document.getElementById('app'), S = null, key = '', mine = null, sentAt = 0, endSid = '', endAt = 0, hostUp = true;
   var AV = ['🎉','🎈','🚀','⭐','🎩','👑','🦄','🐸','🐼','🦊','🐧','🦁','🐙','🐢','🦖','🐝','🍕','🍩','🍓','⚽','🎸','🤖','👻','😎'];
   var me = Quiz.store('me') || { id: '', n: '', a: AV[Math.floor(Math.random() * AV.length)], g: '', on: false };
   function id() { return Math.random().toString(36).slice(2, 12); }
@@ -88,7 +88,8 @@ input{width:100%;font-size:24px;font-weight:800;padding:14px 16px;border-radius:
     if (S && me.g && me.g !== S.g) { me.on = false; me.g = ''; keep(); return form('Et nyt spil er i gang. Meld dig til igen.'); }
     if (S && S.out.indexOf(me.id) >= 0) { me.on = false; keep(); return form('Værten har fjernet dig fra spillet. Du kan melde dig til igen.'); }
     var i = I();
-    if (!i) return mid(me.a, 'Et øjeblik, ' + me.n, S ? 'Vi finder en plads til dig.' : 'Vi venter på, at værten åbner quizzen.', 'w');
+    if (!i && !F.host()) return mid(me.a, 'Snart klar, ' + me.n, 'Værten skal først åbne sin styringsside. Så kommer du med helt af dig selv.', 'v');
+    if (!i) return mid(me.a, 'Et øjeblik, ' + me.n, 'Vi finder en plads til dig.', 'w');
     if (!me.g) { me.g = S.g; keep(); }
     if (S.phase === 'lobby') return mid(me.a, 'Du er med, ' + i.n + '!', S.players.length === 1 ? 'Du er den første. Kig op på TV’et.' : 'I er ' + S.players.length + ' med nu. Kig op på TV’et.', 'l');
     if (S.phase === 'question') return ask(i);
@@ -137,6 +138,7 @@ input{width:100%;font-size:24px;font-weight:800;padding:14px 16px;border-radius:
   }
   function tick() {
     var now = F.now(), i = I();
+    if (me.on && !i && F.host() !== hostUp) { hostUp = F.host(); draw(); }
     // Send igen, hvis værten ikke har kvitteret.
     if (me.on && S && !i && S.out.indexOf(me.id) < 0 && Date.now() - sentAt > 2500) sendMe();
     if (!S || S.phase !== 'question' || !$('.a')) return;

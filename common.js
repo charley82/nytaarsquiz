@@ -90,11 +90,14 @@ var Quiz = (function () {
 
   // Følger værtens tilstand og ur. Alle enheder tæller ned efter samme ur.
   function follow(topics, onState, onStatus) {
-    var rev = 0, off = [], who = null, api = { state: null };
+    var rev = 0, off = [], who = null, api = { state: null }, began = Date.now(), seen = 0;
+    // Er værtens side åben lige nu? Den sender et livstegn hvert andet sekund.
+    api.host = function () { return Date.now() - Math.max(seen, began) < 9000; };
     api.now = function () { return Date.now() - (off.length ? Math.min.apply(null, off) : 0); };
     api.bus = connect(['s', 't'].concat(topics || []), function (t, text) {
       if (t === 't') {
         var k = unseal(text); if (!k) return;
+        seen = Date.now();
         if (k.h !== who) { who = k.h; off = []; }
         off.push(Date.now() - k.t); if (off.length > 12) off.shift();
       } else if (t === 's') {
