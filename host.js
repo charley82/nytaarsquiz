@@ -4,6 +4,8 @@ function createHost(keys, onChange) {
   var H = null, passive = false, ready = false, liveTick = 0, lastTick = 0, autoAt = 0;
   var pending = {}, remote = null;
 
+  function quiz() { return QUIZZES.filter(function (z) { return H && z.id === H.quiz; })[0] || QUIZZES[0]; }
+  function list() { return quiz().list; }
   function uid() { return Math.random().toString(36).slice(2, 9); }
   function fresh(players) {
     return { g: uid(), sid: uid(), v: 0, phase: 'lobby', qi: -1, startAt: 0, endsAt: 0, revealAt: 0, players: players || {}, out: [], ans: {}, skip: [] };
@@ -37,7 +39,7 @@ function createHost(keys, onChange) {
 
   function publicState() {
     var upTo = closed(), now = ranks(upTo), was = ranks(upTo - 1), an = H.ans[H.qi] || {}, open = H.phase === 'question';
-    var s = { v: H.v, h: me, g: H.g, sid: H.sid, phase: H.phase, qi: H.qi, n: QUESTIONS.length, startAt: H.startAt, endsAt: H.endsAt, out: H.out, mute: !!H.mute,
+    var s = { v: H.v, h: me, g: H.g, sid: H.sid, phase: H.phase, title: quiz().name, qi: H.qi, n: list().length, startAt: H.startAt, endsAt: H.endsAt, out: H.out, mute: !!H.mute,
       players: ids().map(function (p) {
         var a = an[p], o = { id: p, n: H.players[p].n, a: H.players[p].a, s: now.t[p], r: now.r[p] };
         if (H.qi >= 0) { o.pr = was.r[p]; o.has = !!a; }
@@ -45,9 +47,9 @@ function createHost(keys, onChange) {
         return o;
       }).sort(function (a, b) { return b.s - a.s || a.n.localeCompare(b.n, 'da'); }) };
     if (H.qi >= 0) {
-      var q = QUESTIONS[H.qi], o = order(H.qi);
+      var q = list()[H.qi], o = order(H.qi);
       s.q = { k: q.k, q: q.q, a: o.map(function (i) { return q.a[i]; }) };
-      if (!open) { s.right = right(H.qi); s.q.f = q.f; s.last = H.qi === QUESTIONS.length - 1; }
+      if (!open) { s.right = right(H.qi); s.q.f = q.f; s.last = H.qi === list().length - 1; }
     }
     return s;
   }
@@ -98,10 +100,10 @@ function createHost(keys, onChange) {
 
   function ask(qi) {
     H.qi = qi; H.phase = 'question'; H.ans[qi] = {};
-    H.startAt = Date.now() + CFG.readSeconds * 1000; H.endsAt = H.startAt + CFG.seconds * 1000; save();
+    H.startAt = Date.now() + quiz().read * 1000; H.endsAt = H.startAt + CFG.seconds * 1000; save();
   }
   function reveal() { H.phase = 'reveal'; H.revealAt = Date.now(); autoAt = Date.now(); save(); }
-  function isLast() { return H.qi >= QUESTIONS.length - 1; }
+  function isLast() { return H.qi >= list().length - 1; }
 
   function loop() {
     if (!ready || passive) return;
@@ -149,15 +151,18 @@ function createHost(keys, onChange) {
     demoEnd: function () {
       if (!Quiz.demo || !ready) return;
       H.sid = uid();
-      for (var q = 0; q < QUESTIONS.length; q++) { H.ans[q] = {}; ids().forEach(function (p) { H.ans[q][p] = { c: Math.random() < .65 ? right(q) : (right(q) + 1) % 4, ms: 2000 + Math.random() * 18000 }; }); }
-      H.skip = []; H.qi = QUESTIONS.length - 1; H.phase = 'final'; save();
+      for (var q = 0; q < list().length; q++) { H.ans[q] = {}; ids().forEach(function (p) { H.ans[q][p] = { c: Math.random() < .65 ? right(q) : (right(q) + 1) % 4, ms: 2000 + Math.random() * 18000 }; }); }
+      H.skip = []; H.qi = list().length - 1; H.phase = 'final'; save();
     },
     kick: function (pid) { delete H.players[pid]; H.out.push(pid); bus.pub('p/' + pid, '', true); save(); },
     again: function () {
       clearAnswers();
-      var g = H.g, out = H.out, p = H.players; var mu = H.mute; H = fresh(p); H.mute = mu; H.g = g; H.out = out; save();
+      var g = H.g, out = H.out, p = H.players; var mu = H.mute, z = H.quiz; H = fresh(p); H.mute = mu; H.quiz = z; H.g = g; H.out = out; save();
     },
-    wipe: function () { clearAnswers(); ids().forEach(function (p) { bus.pub('p/' + p, '', true); }); var mu = H.mute; H = fresh(); H.mute = mu; save(); },
+    wipe: function () { clearAnswers(); ids().forEach(function (p) { bus.pub('p/' + p, '', true); }); var mu = H.mute, z = H.quiz; H = fresh(); H.mute = mu; H.quiz = z; save(); },
+    quiz: quiz, list: list,
+    // Quizzen kan kun skiftes i lobbyen, før første spørgsmål.
+    choose: function (id) { if (!ready || passive || H.phase !== 'lobby') return; H.quiz = id; save(); },
     sound: function () { if (!ready || passive) return; H.mute = !H.mute; save(); },
     take: function () { claim = Date.now(); passive = false; if (remote && remote.v > H.v) H = remote; lastTick = 0; save(); }
   };

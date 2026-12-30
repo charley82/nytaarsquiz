@@ -126,7 +126,7 @@ body{display:grid;align-items:center}
 
   function lobby() {
     var url = Quiz.link('spil.html');
-    if (set('<div class="lobby"><div><h1>' + E(CFG.title) + '</h1><div class="qr"><div></div><p>Scan med telefonen, og skriv dit navn<small>' + E(url.replace(/^https?:\/\//, '')).replace(/\//g, '/<wbr>') + '</small></p></div></div><div class="in"></div></div>', 'lobby')) {
+    if (set('<div class="lobby"><div><h1>' + E(S && S.title || CFG.title) + '</h1><div class="qr"><div></div><p>Scan med telefonen, og skriv dit navn<small>' + E(url.replace(/^https?:\/\//, '')).replace(/\//g, '/<wbr>') + '</small></p></div></div><div class="in"></div></div>', 'lobby' + (S && S.title))) {
       var q = qrcode(0, 'M'); q.addData(url); q.make();
       $('.qr div').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
       seen = {};

@@ -14,7 +14,7 @@ Settings → Pages → Deploy from a branch → `main` og `/ (root)`.
 
 ## Ret spørgsmål
 
-Alt ligger i `questions.js`. Det rigtige svar skrives altid først. Svarene blandes automatisk.
+Begge quizzer ligger i `questions.js`: `QUESTIONS` er den store, `KIDS` er børnequizzen. Værten vælger mellem dem i lobbyen. Det rigtige svar skrives altid først. Svarene blandes automatisk.
 Tid og point står i `config.js`.
 
 ## Lyd

@@ -22,3 +22,24 @@ var QUESTIONS = [
   { k: 'Nytår', q: 'Hvilket af de her lande går først ind i det nye år?', a: ['Kiribati', 'Japan', 'Australien', 'Danmark'], f: 'Når det er midnat på de første øer, er klokken kun 11 om formiddagen i Danmark.' },
   { k: 'Nytår', q: 'Hvilket år siger vi goddag til ved midnat?', a: ['2027', '2026', '2028', '2072'], f: 'Godt nytår, når vi når så langt!' }
 ];
+
+// Børnequizzen: 10 sjove spørgsmål, primært til børnene.
+var KIDS = [
+  { k: 'Vinter', q: 'Hvad bruger man tit som næse på en snemand?', a: ['En gulerod', 'En porre', 'En banan', 'En sok'], f: 'En gulerod er perfekt. Bare pas på sultne kaniner!' },
+  { k: 'Dyr', q: 'Hvad smager en sommerfugl med?', a: ['Fødderne', 'Vingerne', 'Øjnene', 'Numsen'], f: 'Den lander på maden og smager på den med fødderne. Prøv det ikke ved bordet!' },
+  { k: 'Gaming', q: 'Hvilken lyd laver en creeper i Minecraft, lige før den eksploderer?', a: ['Ssssss', 'Muuuh', 'Miav', 'Kykeliky'], f: 'Hører du den lyd bag dig, så LØB!' },
+  { k: 'Dyr', q: 'Hvilken farve har en flamingounge?', a: ['Grå', 'Lyserød', 'Grøn', 'Blå'], f: 'Den bliver først lyserød senere, og det er på grund af maden.' },
+  { k: 'Hjernevrider', q: 'Hvor mange ben har to hunde og en høne tilsammen?', a: ['10', '8', '12', '6'], f: '4 + 4 + 2 = 10. Hønen har kun to.' },
+  { k: 'Dyr', q: 'Hvad gemmer kamelen i sin pukkel?', a: ['Fedt', 'Vand', 'Sand', 'Slik'], f: 'Mange tror, det er vand. Puklen er faktisk kamelens madpakke.' },
+  { k: 'Nytår', q: 'Hvad hedder pinden, der gnistrer som små stjerner, når man tænder den?', a: ['Stjernekaster', 'Tandstikker', 'Trommestik', 'Fiskestang'], f: 'Husk handsker og sikkerhedsbriller, når I tænder dem.' },
+  { k: 'Dyr', q: 'Hvad holder havoddere tit hinanden i, mens de sover?', a: ['Poterne', 'Ørerne', 'Næsen', 'Skægget'], f: 'Så driver de ikke væk fra hinanden på vandet.' },
+  { k: 'Dyr', q: 'Hvor længe kan en koala sove på et døgn?', a: ['Omkring 20 timer', 'Omkring 1 time', 'Omkring 5 timer', 'Omkring 10 timer'], f: 'Og I må endda blive oppe til midnat i aften!' },
+  { k: 'Lort', q: 'Hvilket dyr laver firkantede lorte?', a: ['Vombatten', 'Elefanten', 'Pingvinen', 'Hamsteren'], f: 'Vombatten bor i Australien, og dens lorte ligner små terninger. Helt sandt!' }
+];
+
+// Quizzerne, som værten kan vælge imellem på styringssiden.
+// read = sekunder til at læse spørgsmålet, før svarene kommer frem.
+var QUIZZES = [
+  { id: 'alle', name: 'Nytårsquizzen', about: 'For alle aldre', read: CFG.readSeconds, list: QUESTIONS },
+  { id: 'born', name: 'Børnequizzen', about: 'Sjov for børn', read: CFG.readSeconds + 3, list: KIDS }
+];
