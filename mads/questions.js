@@ -37,9 +37,59 @@ var KIDS = [
   { k: 'Lort', q: 'Hvilket dyr laver firkantede lorte?', a: ['Vombatten', 'Elefanten', 'Pingvinen', 'Hamsteren'], f: 'Vombatten bor i Australien, og dens lorte ligner små terninger. Helt sandt!' }
 ];
 
+// Den frække quiz: 20 sjove og lidt frække spørgsmål.
+var CHEEKY = [
+  { k: 'Prutter', q: 'Hvor mange gange prutter et menneske typisk på en dag?', a: ['Omkring 14', 'Højst 1', 'Omkring 100', 'Omkring 500'], f: 'Og alligevel er det altid en anden, der har gjort det.' },
+  { k: 'Sprog', q: 'Hvad betyder det svenske ord "rolig"?', a: ['Sjov', 'Stille', 'Fuld', 'Nøgen'], f: 'Så en rolig fest i Sverige kan godt være ret vild.' },
+  { k: 'Uden tøj', q: 'Hvad kalder man en, der helst slapper af helt uden tøj?', a: ['Naturist', 'Turist', 'Florist', 'Solist'], f: 'Det kræver mod og en god solcreme.' },
+  { k: 'Tis', q: 'Hvad hedder den berømte statue af en tissende dreng i Bruxelles?', a: ['Manneken Pis', 'Pis de Paris', 'Tisserman', 'Lille Splash'], f: 'Han har over 1.000 kostumer, men tisser stadig offentligt.' },
+  { k: 'Skotland', q: 'Hvad har en skotte ifølge traditionen på under sin kilt?', a: ['Ingenting', 'Badebukser', 'Lange underhylere', 'Strømpebukser'], f: 'Pas på i blæsevejr!' },
+  { k: 'Køer', q: 'Hvordan slipper det meste af koens metangas ud?', a: ['Den bøvser', 'Den prutter', 'Den nyser', 'Den sveder'], f: 'Koen har fået skyld for at prutte. Den er bare dårligt opdraget ved bordet.' },
+  { k: 'Musik', q: 'Hvilken dansk gruppe hittede med Barbie Girl?', a: ['Aqua', 'Toy-Box', 'Shu-bi-dua', 'Gasolin’'], f: 'Nu har alle den på hjernen. Undskyld.' },
+  { k: 'Dyr', q: 'Hvad gør nogle hanpandaer, når de tisser op ad et træ?', a: ['Står på hænder', 'Lukker øjnene', 'Klapper', 'Synger'], f: 'Jo højere stråle, jo større ser pandaen ud. Prøv det ikke hjemme.' },
+  { k: 'Kaffe', q: 'Hvad har bønnerne i den dyre kaffe kopi luwak været igennem?', a: ['Et dyrs tarme', 'En vulkan', 'En vaskemaskine', 'En kirkeklokke'], f: 'Desmerkatten spiser bærrene og skider bønnerne ud. Velbekomme!' },
+  { k: 'Kys', q: 'Hvilken plante skal man kysse under til jul?', a: ['Mistelten', 'Rosenkål', 'Kristtorn', 'Julestjerne'], f: 'Misteltenen er en snylter. Lidt ligesom gæsten, der aldrig har øl med.' },
+  { k: 'Kroppen', q: 'Hvor sidder kroppens største muskel?', a: ['I numsen', 'I låret', 'I ryggen', 'I munden'], f: 'I sidder lige nu alle sammen på jeres største muskel.' },
+  { k: 'Film', q: 'Hvordan vil James Bond have sin martini?', a: ['Rystet, ikke rørt', 'Rørt, ikke rystet', 'Med sugerør', 'Uden alkohol'], f: 'Han skal jo køre bil bagefter. Dårlig idé, James!' },
+  { k: 'Lort', q: 'Hvad gør flodhesten, når den skider?', a: ['Spreder det med halen', 'Graver et hul', 'Løber baglæns', 'Gemmer sig'], f: 'Halen virker som en propel. Stå aldrig bag en flodhest!' },
+  { k: 'Champagne', q: 'Hvad gør man, når man sabrerer?', a: ['Åbner champagne med sabel', 'Danser på bordet', 'Drikker af en sko', 'Kysser værten'], f: 'Det ser sejt ud, lige til nogen skal feje glasskår op.' },
+  { k: 'Dyr', q: 'Hvem bliver gravid hos søhestene?', a: ['Hannen', 'Hunnen', 'Bedstemor', 'Ingen, de køber dem'], f: 'Han kan føde flere hundrede unger på én gang. Respekt!' },
+  { k: 'Parfume', q: 'Hvor kommer ambra fra, som er blevet brugt i dyr parfume?', a: ['Kaskelothvalens tarme', 'Kamelens sved', 'Rosens rødder', 'Bjørnens ører'], f: 'Så dufter tante lidt af hval, er det måske med vilje.' },
+  { k: 'Musik', q: 'Hvem vandt Eurovision for Danmark i år 2000?', a: ['Olsen Brothers', 'Aqua', 'Emmelie de Forest', 'Hot Eyes'], f: 'Fly on the Wings of Love. Nu skal alle synge med!' },
+  { k: 'Dyr', q: 'Hvad har en almindelig snegl tusindvis af?', a: ['Tænder', 'Øjne', 'Ben', 'Kærester'], f: 'De er bittesmå og sidder på tungen. Snegle kysser sikkert elendigt.' },
+  { k: 'Nytår', q: 'Hvad gør du med en raket, der ikke gik af?', a: ['Holder dig langt væk', 'Tænder den igen', 'Kigger ned i den', 'Tager den med i seng'], f: 'Rør ikke en fuser, heller ikke i morgen. Den kan stadig gå af.' },
+  { k: 'I morgen', q: 'Hvad er det eneste, der helt sikkert kurerer tømmermænd?', a: ['Tid', 'En øl mere', 'Rå æg', 'Kold pizza'], f: 'Kold pizza hjælper ikke, men den smager bedst. Godt nytår!' }
+];
+
+// Kun for voksne: frække spørgsmål. Vælg den først, når børnene ikke er med.
+var ADULTS = [
+  { k: 'Klassiker', q: 'Hvilket land kommer Kama Sutra fra?', a: ['Indien', 'Kina', 'Grækenland', 'Frankrig'], f: 'Den handler faktisk også om at være en god ægtefælle. Den del springer de fleste over.' },
+  { k: 'Norsk', q: 'Hvad betyder det norske ord "pule"?', a: ['At have sex', 'At sove', 'At støvsuge', 'At svømme'], f: 'Bed aldrig om en ekstra pude på norsk uden at tale tydeligt.' },
+  { k: 'Tid', q: 'Hvor længe varer et samleje typisk ifølge en kendt undersøgelse med stopur?', a: ['Omkring 5 minutter', 'Omkring 20 minutter', 'Omkring 45 minutter', 'Omkring 2 timer'], f: 'Ja, nogen lå faktisk med et stopur. Alle i stuen siger nu 45.' },
+  { k: 'Dyr', q: 'Hvilket dyr har en penis formet som en proptrækker?', a: ['Anden', 'Hesten', 'Hunden', 'Elefanten'], f: 'Så ved du det, næste gang du fodrer ænder i parken.' },
+  { k: 'Danmark', q: 'Hvilket land gjorde som det første billedporno lovligt?', a: ['Danmark', 'Holland', 'Sverige', 'USA'], f: 'Det skete i 1969. Andre lande landede på månen, og vi gjorde vores.' },
+  { k: 'Historie', q: 'Hvad lavede man ofte kondomer af i 1700-tallet?', a: ['Dyretarme', 'Tapet', 'Uld', 'Birkebark'], f: 'De blev vasket og brugt igen. Skål for gummiet!' },
+  { k: 'Medicin', q: 'Hvad blev Viagra oprindeligt udviklet til at behandle?', a: ['Hjerteproblemer', 'Hårtab', 'Hikke', 'Søvnløshed'], f: 'Forsøgspersonerne opdagede en ret opløftende bivirkning.' },
+  { k: 'Champagne', q: 'Hvad er det flade champagneglas formet efter ifølge myten?', a: ['Marie Antoinettes bryst', 'Napoleons hat', 'Kleopatras navle', 'Solkongens numse'], f: 'Det er kun en myte, men nu kigger I alle på glassene.' },
+  { k: 'Dyr', q: 'Hvad har en hunkænguru tre af?', a: ['Vaginaer', 'Haler', 'Bryster', 'Ægtemænd'], f: 'Og hun hopper alligevel bare videre.' },
+  { k: 'Film', q: 'Hvad hedder hr. Grey til fornavn i Fifty Shades of Grey?', a: ['Christian', 'Edward', 'Brian', 'Kaj'], f: 'Fifty Shades of Kaj havde solgt knap så godt.' },
+  { k: 'Mad', q: 'Hvilken mad er berømt for at sætte gang i lysten?', a: ['Østers', 'Leverpostej', 'Makrelsalat', 'Boller i karry'], f: 'Virkningen er tvivlsom, men det er leverpostejens også.' },
+  { k: 'Knald', q: 'Hvad er en knaldperle?', a: ['Lille fyrværkeri', 'Et sexlegetøj', 'En drink', 'Et øgenavn til en ekskæreste'], f: 'Den siger bang, når man kaster den. Hvad tænkte du på?' },
+  { k: 'Græsk', q: 'Ordet gymnastik kommer af et græsk ord. Hvad betyder det?', a: ['Nøgen', 'Stærk', 'Svedig', 'Smidig'], f: 'De gamle grækere trænede uden tøj. Prøv det i Fitness World.' },
+  { k: 'Aber', q: 'Hvad er bonoboaber kendt for at gøre for at løse konflikter?', a: ['Have sex', 'Danse', 'Dele bananer', 'Holde møde'], f: 'Måske noget for Folketinget. Eller måske ikke.' },
+  { k: 'Leg', q: 'Hvad bruger man et safeword til?', a: ['At sige stop', 'At låse telefonen op', 'At bestille drinks', 'At logge på wi-fi'], f: 'Vælg et ord, der dræber stemningen. For eksempel "selvangivelse".' },
+  { k: 'Læger', q: 'Hvad er G-punktet opkaldt efter?', a: ['En tysk læge', 'En gammel gud', 'En guldmedalje', 'En guitarakkord'], f: 'Han hed Gräfenberg. Mange leder stadig.' },
+  { k: 'Tøj', q: 'Hvad er bikinien opkaldt efter?', a: ['En atol i Stillehavet', 'En stripper', 'En italiensk is', 'En cocktail'], f: 'USA prøvesprængte atombomber på Bikini i 1946. Bikinien var også en bombe.' },
+  { k: 'Fobi', q: 'Hvad er man bange for, hvis man lider af gymnofobi?', a: ['Nøgenhed', 'Motionscentre', 'Gymnasieelever', 'Kys'], f: 'De har det nok svært lige nu i denne quiz.' },
+  { k: 'I morgen', q: 'Hvad er en walk of shame?', a: ['Hjemturen i gårsdagens tøj', 'Turen over dansegulvet', 'Turen efter flere øl', 'Turen til svigermor'], f: 'Husk skoene. Begge to.' },
+  { k: 'Vigtigst', q: 'Hvad skal der altid være styr på, før man hopper i kanen sammen?', a: ['Samtykke', 'Stearinlys', 'Barry White', 'Rene lagner'], f: 'Et ja er det frækkeste, der findes. Godt nytår!' }
+];
+
 // Quizzerne, som værten kan vælge imellem på styringssiden.
 // read = sekunder til at læse spørgsmålet, før svarene kommer frem.
 var QUIZZES = [
   { id: 'alle', name: 'Nytårsquizzen', about: 'For alle aldre', read: CFG.readSeconds, list: QUESTIONS },
-  { id: 'born', name: 'Børnequizzen', about: 'Sjov for børn', read: CFG.readSeconds + 3, list: KIDS }
+  { id: 'fraek', name: 'Den frække quiz', about: 'Sjov og lidt fræk', read: CFG.readSeconds, list: CHEEKY },
+  { id: 'born', name: 'Børnequizzen', about: 'Sjov for børn', read: CFG.readSeconds + 3, list: KIDS },
+  { id: 'voksen', name: 'Kun for voksne', about: 'Rigtig fræk', read: CFG.readSeconds, list: ADULTS }
 ];
