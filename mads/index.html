@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nytårsquizzen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23fff6e6' stroke='%23072b2f' stroke-width='2'/%3E%3Cpath d='M16 17V6M16 17V10' stroke='%23072b2f' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Tegnet til 1920x1080. 1rem = 16px dér, og alt skalerer med skærmen. */
+html,body{height:100%;overflow:hidden}
+#stage{position:relative;width:120rem;height:67.5rem;margin:0 auto;padding:3.5rem 5rem}
+body{display:grid;align-items:center}
+#stage h1{font-size:7.2rem;line-height:.95;letter-spacing:-.02em}
+/* Lobby */
+.lobby{display:grid;grid-template-columns:44rem 1fr;grid-gap:5rem;height:100%;align-items:center}
+.qr{margin-top:3rem;display:grid;grid-template-columns:22rem 1fr;grid-gap:2.4rem;align-items:center;background:var(--paper);color:var(--deep);border-radius:1.6rem;padding:1.8rem}
+.qr div:first-child{line-height:0}
+.qr svg{width:100%;height:auto}
+.qr p{font-size:2.5rem;line-height:1.2}.qr small{display:block;margin-top:1.2rem;font-size:1.55rem}
+.in h2{font-size:3rem;margin-bottom:2rem}
+.guests{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:1.4rem}
+.guests.many{grid-template-columns:repeat(4,1fr)}
+.guests li{background:var(--soft);border-radius:1.2rem;padding:1.3rem 1rem 1.1rem;text-align:center;font-size:2.1rem;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.guests li.new{animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
+.guests i{display:block;font-style:normal;font-size:4.4rem;line-height:1.15}
+.guests.many li{font-size:1.7rem;padding:.8rem .6rem}.guests.many i{font-size:3rem}
+@keyframes pop{from{transform:scale(.3)}}
+.empty{font-size:2.6rem;max-width:34rem}
+/* Spørgsmål */
+.ask{height:100%;display:grid;grid-template-rows:auto 1fr auto auto;grid-gap:2.2rem}
+.top{display:flex;justify-content:space-between;align-items:flex-start;font-size:2.1rem;font-weight:800}
+.top span{background:var(--deep);border-radius:.8rem;padding:.5rem 1.6rem}
+.top span+span{background:var(--sun);color:var(--deep);transform:rotate(3deg)}
+.mid{display:grid;grid-template-columns:1fr 23rem;grid-gap:5rem;align-items:center}
+.mid h2{font-size:6.4rem;line-height:1.05;letter-spacing:-.015em;text-shadow:.35rem .35rem 0 var(--deep);animation:slam .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes slam{from{transform:scale(1.5) rotate(-4deg);opacity:0}}
+.hurry .time svg{animation:shake .25s linear infinite}.hurry .time b{color:var(--sun);font-size:6rem;line-height:.75}
+@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.mid h2.long{font-size:5.2rem}
+.time{text-align:center}.time svg{width:20rem;height:20rem;display:block;margin:0 auto}
+.time b{display:block;font-size:4rem;line-height:1.1;margin-top:.6rem}
+.fact{font-size:2.3rem;line-height:1.25;background:var(--paper);color:var(--deep);border-radius:1.2rem;padding:2rem;transform:rotate(2deg);animation:slam .5s cubic-bezier(.2,1.5,.4,1)}
+.opts{filter:drop-shadow(0 .8rem 0 rgba(0,0,0,.35));display:grid;grid-template-columns:1fr 1fr;grid-gap:1.6rem}
+.opts li{--nose:5rem;min-height:9.4rem;display:grid;grid-template-columns:9rem 1fr auto;align-items:center;padding-right:6.6rem;font-size:3.4rem;font-weight:800;line-height:1.05;}
+.opts li>span:first-child{font-size:3.8rem;text-align:center;width:6rem;height:6rem;line-height:6rem;margin-left:2rem;border-radius:50%;background:var(--paper)}
+.opts.wait li>span:first-child{background:rgba(255,246,230,.25)}
+.opts li em{font-style:normal;font-size:2.6rem}
+.opts li.no{background:rgba(0,0,0,.32);color:rgba(255,246,230,.8)}.opts li.no>span:first-child{background:none}
+.opts li.yes{animation:launch 1s ease-in-out 2}
+@keyframes launch{15%{transform:translateX(-1.2rem)}35%{transform:translateX(2rem) scale(1.03)}50%{transform:translateX(1.4rem) rotate(-.6deg)}65%{transform:translateX(2rem) rotate(.6deg)}}
+.opts.wait li{background:rgba(0,0,0,.3);color:transparent}
+.who{display:flex;align-items:center;height:4.6rem;font-size:2rem}
+.who span{font-size:3rem;margin-right:1rem;opacity:.35;line-height:1.3;transition:transform .3s cubic-bezier(.3,2,.5,1)}
+.who span.has{opacity:1;transform:scale(1.25)}.who b{margin-left:auto}
+/* Stilling */
+.score{height:100%;display:grid;grid-template-rows:auto 1fr;grid-gap:2.2rem}
+.score h1{font-size:5.6rem!important;text-shadow:.35rem .35rem 0 var(--deep)}
+.rows{position:relative}
+.rows li{position:absolute;left:0;right:0;display:grid;grid-template-columns:5rem 5rem 24rem 1fr 12rem;align-items:center;font-size:2.5rem;font-weight:800;transition:transform 1.1s cubic-bezier(.5,0,.2,1)}
+.rows .e{font-size:2.9rem;line-height:1}
+.rows .bar{--nose:1.5rem;height:66%;min-width:3rem;transition:width 1.1s;display:flex;align-items:center;justify-content:flex-end;padding-right:2.4rem;font-size:1.8rem}
+.rows .p{text-align:right}
+.rows .m{font-size:1.7rem;color:var(--dim)}
+/* Vindere */
+.final{height:100%;display:grid;grid-template-columns:1fr 31rem;grid-gap:4rem}
+.final.few{grid-template-columns:1fr}
+.final h1{font-size:6.6rem!important;text-shadow:.4rem .4rem 0 var(--deep)}
+.stand{position:relative;height:100%}
+.pod{position:absolute;left:0;right:0;bottom:-3.5rem;max-width:78rem;margin:0 auto;display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:end}
+.pod>div{position:relative;text-align:center;animation:rise 1s cubic-bezier(.2,1.25,.4,1) both}
+.pod .p3{animation-delay:.8s}.pod .p2{animation-delay:3.2s}.pod .p1{animation-delay:6s;z-index:1}
+@keyframes rise{from{transform:translateY(62rem)}}
+.win{display:block;width:18rem;height:22.5rem;margin:0 auto -.2rem;position:relative;animation:cheer .9s ease-in-out infinite;transform-origin:50% 100%}
+.p1 .win{width:20.4rem;height:25.5rem}.p2 .win{animation-delay:-.3s}.p3 .win{animation-delay:-.6s}
+@keyframes cheer{25%{transform:rotate(-3deg)}50%{transform:translateY(-.7rem)}75%{transform:rotate(3deg)}}
+.pod .box{position:relative;color:var(--deep);padding-top:1.7rem;border-top:1.3rem solid var(--paper)}
+.box h2{font-size:3.1rem;line-height:1.1;white-space:nowrap}.p1 .box h2{font-size:3.7rem}
+.box b{display:block;font-size:7rem;line-height:1}.p1 .box b{font-size:11rem}.box p{font-size:2.1rem;font-weight:800}
+.p1 .box{background:var(--sun);height:29rem}.p2 .box{background:#d3dde6;height:22rem}.p3 .box{background:#e09a5e;height:17.6rem}
+.p1::before{content:'';position:absolute;left:50%;bottom:29rem;width:32rem;height:60rem;margin-left:-16rem;background:linear-gradient(rgba(255,240,184,.05),rgba(255,240,184,.42));clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);animation:beam .6s 7s both}
+@keyframes beam{from{opacity:0}}
+.rest{align-self:end;font-size:2.3rem;background:var(--night);border-radius:1.2rem;padding:.6rem 1.6rem;position:relative}
+.rest li{display:grid;grid-template-columns:3.4rem 3.8rem 1fr auto;padding:.7rem 0;border-top:2px solid var(--soft)}.rest li:first-child{border:0}
+#snd{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:8;background:var(--sun);color:var(--deep);font-size:2rem;padding:.9rem 2.4rem;border-radius:9rem;white-space:nowrap}
+#conf{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#small{display:none}
+@media (max-width:700px) and (orientation:portrait){
+ #stage{display:none}
+ #small{display:grid;grid-gap:20px;padding:28px;text-align:center;font-size:19px}
+ #small h1{font-size:44px;line-height:1}
+ #small a{background:var(--sun);color:var(--deep);font-weight:800;font-size:22px;padding:18px;border-radius:14px;text-decoration:none}
+}
+</style></head><body>
+<main id="stage"></main>
+<div id="small"><h1>Nytårsquizzen</h1><p>Denne side er lavet til TV’et. Skal du være med?</p><a href="spil.html">Gå til spillet</a></div>
+<canvas id="conf" hidden></canvas>
+<button id="snd" hidden>Tryk OK for lyd og fuld skærm</button>
+<p class="off" id="off" hidden>Forbindelsen er væk. Prøver igen.</p>
+<script src="vendor/mqtt.min.js"></script><script src="vendor/nacl.min.js"></script><script src="vendor/qrcode.js"></script>
+<script src="config.js"></script><script src="common.js"></script><script src="scene.js"></script><script src="audio.js"></script>
+<script>
+(function () {
+  var online = true, boomed = '', E = Quiz.esc, stage = document.getElementById('stage'), key = '', seen = {}, S = null;
+  function fit() { document.documentElement.style.fontSize = Math.min(innerWidth / 120, innerHeight / 67.5) + 'px'; }
+  addEventListener('resize', fit); fit(); Quiz.stayAwake(); Scene.mount();
+  document.addEventListener('click', function () {
+    var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (f && !document.fullscreenElement) { try { var p = f.call(d); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  });
+  // Browsere spiller først lyd efter et tryk. OK på fjernbetjeningen er nok.
+  var snd = document.getElementById('snd'), drums = null;
+  ['click', 'keydown', 'touchend'].forEach(function (e) { document.addEventListener(e, Sound.unlock); });
+  Scene.onRocket = function () { if (S && S.phase === 'final' && Math.random() < .28) Sound.hit('floejt', { v: .16 + Math.random() * .16, rate: .8 + Math.random() * .6, pan: Math.random() * 1.4 - .7 }); };
+  Scene.onBurst = function (x) {
+    if (!S || S.phase !== 'final') return;
+    Sound.hit('brag' + (1 + Math.floor(Math.random() * 3)), { v: .3 + Math.random() * .55, rate: .8 + Math.random() * .45, pan: x * .8 });
+  };
+  function music() {
+    if (!S) return Sound.music('fest');
+    Sound.mute(S.mute);
+    if (S.phase === 'question') Sound.music('svar', S.sid + S.qi);
+    else if (S.phase !== 'final') Sound.music('fest');
+    if (S.phase !== 'final' && drums) { Sound.stop(drums); drums = null; }
+  }
+  function set(html, k) { if (k !== key) { stage.innerHTML = html; key = k; return true; } return false; }
+  function $(s) { return stage.querySelector(s); }
+
+  function lobby() {
+    var url = Quiz.link('spil.html');
+    if (set('<div class="lobby"><div><h1>' + E(S && S.title || CFG.title) + '</h1><div class="qr"><div></div><p>Scan med telefonen, og skriv dit navn<small>' + E(url.replace(/^https?:\/\//, '')).replace(/\//g, '/<wbr>') + '</small></p></div></div><div class="in"></div></div>', 'lobby' + (S && S.title))) {
+      var q = qrcode(0, 'M'); q.addData(url); q.make();
+      $('.qr div').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+      seen = {};
+    }
+    var p = S ? S.players : [], box = $('.in');
+    if (!p.length) { box.innerHTML = '<p class="empty">Ingen er med endnu. Den første, der scanner koden, dukker op her.</p>'; return; }
+    box.innerHTML = '<h2>' + (p.length === 1 ? '1 er med' : p.length + ' er med') + '</h2><ul class="guests' + (p.length > 12 ? ' many' : '') + '">' +
+      p.map(function (x) { var n = !seen[x.id]; seen[x.id] = 1; return '<li' + (n ? ' class="new"' : '') + '><i>' + E(x.a) + '</i>' + E(x.n) + '</li>'; }).join('') + '</ul>';
+  }
+  function question() {
+    var open = S.phase === 'question', q = S.q;
+    if (set('<div class="ask"><div class="top"><span>Spørgsmål ' + (S.qi + 1) + ' af ' + S.n + '</span><span>' + E(q.k) + '</span></div><div class="mid"><h2 class="' + (q.q.length > 52 ? 'long' : '') + '">' + E(q.q) + '</h2><div class="time">' + Quiz.clockSvg() + '<b></b></div></div><ul class="opts wait">' +
+      q.a.map(function (a, i) { return '<li class="rocket c' + i + '"><span>' + Quiz.L[i] + '</span><span>' + E(a) + '</span><em></em></li>'; }).join('') + '</ul><div class="who"></div></div>', 'q' + S.sid + S.qi)) tick();
+    var ps = S.players.slice().sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+    if (open) {
+      var k = ps.filter(function (x) { return x.has; }).length;
+      $('.who').innerHTML = ps.map(function (x) { return '<span class="' + (x.has ? 'has' : '') + '">' + E(x.a) + '</span>'; }).join('') + '<b>' + k + ' af ' + ps.length + ' har svaret</b>';
+    } else {
+      document.body.classList.remove('hurry');
+      if (boomed !== key) { boomed = key; if (S.players.some(function (x) { return x.d > 0; })) { Scene.boom(); Sound.hit('rigtigt', { v: .7 }); } }
+      $('.opts').className = 'opts';
+      $('.time').innerHTML = '<p class="fact">' + E(q.f) + '</p>';
+      [].forEach.call(stage.querySelectorAll('.opts li'), function (li, i) {
+        var n = ps.filter(function (x) { return x.c === i; }).length;
+        li.className = 'rocket ' + (i === S.right ? 'c' + i : '') + (i === S.right ? ' yes' : ' no');
+        li.querySelector('em').textContent = n ? n + ' svar' : '';
+      });
+      var ok = S.players.filter(function (x) { return x.d > 0; }).sort(function (a, b) { return b.d - a.d; });
+      $('.who').innerHTML = ok.map(function (x) { return '<span class="has">' + E(x.a) + '</span>'; }).join('') +
+        '<b>' + (ok.length ? 'Hurtigst: ' + E(ok[0].n) + ' på ' + (ok[0].ms / 1000).toFixed(1).replace('.', ',') + ' sek.' : 'Ingen ramte rigtigt denne gang') + '</b>';
+    }
+  }
+  function score() {
+    var ps = S.players, h = Math.min(6.2, 52 / Math.max(ps.length, 1)), max = Math.max(1, ps.length ? ps[0].s : 1);
+    if (!set('<div class="score"><h1>Stillingen</h1><ol class="rows"></ol></div>', 's' + S.sid + S.qi)) return;
+    var old = ps.slice().sort(function (a, b) { return (a.pr - b.pr) || (b.s - a.s); });
+    $('.rows').innerHTML = ps.map(function (x, i) {
+      var up = x.pr - x.r, w = Math.round(100 * (x.s - x.d) / max);
+      return '<li style="height:' + h + 'rem;transform:translateY(' + old.indexOf(x) * h + 'rem)"><span>' + x.r + '</span><span class="e">' + E(x.a) + '</span><span>' + E(x.n) + (x.r === 1 && x.s ? ' 👑' : '') +
+        (S.qi > 0 && up > 0 ? ' <span class="m">op ' + up + '</span>' : '') + '</span><span class="bar rocket c' + (i % 4) + '" style="width:' + w + '%"></span><span class="p">' + Quiz.pts(x.s) + '</span></li>';
+    }).join('');
+    setTimeout(function () {
+      [].forEach.call(stage.querySelectorAll('.rows li'), function (li, i) {
+        li.style.transform = 'translateY(' + i * h + 'rem)';
+        var b = li.querySelector('.bar'), x = ps[i]; b.style.width = 100 * x.s / max + '%';
+        if (x.d && x.s / max > .12) b.textContent = '+' + x.d;
+      });
+    }, 900);
+  }
+  function final() {
+    var ps = S.players;
+    if (!set('<div class="final' + (ps.length < 4 ? ' few' : '') + '"><div class="stand"><h1>Aftenens vindere</h1><div class="pod">' + [1, 0, 2].map(function (i) {
+      var x = ps[i]; return x ? '<div class="p' + (i + 1) + '">' + Scene.winner(E(x.a), x.r, ['#d9557f', '#3f7fb5', '#5b9e6f'][i]) + '<div class="box"><h2>' + E(x.n) + '</h2><b>' + x.r + '</b><p>' + Quiz.pts(x.s) + ' point</p></div></div>' : '<div></div>';
+    }).join('') + '</div></div><ol class="rest"' + (ps.length < 4 ? ' hidden' : '') + '>' + ps.slice(3, 14).map(function (x) {
+      return '<li><b>' + x.r + '</b><span>' + E(x.a) + '</span><b>' + E(x.n) + '</b><span>' + Quiz.pts(x.s) + '</span></li>';
+    }).join('') + '</ol></div>', 'f' + S.sid)) return;
+    // Trommehvirvel, et akkord for 3. og 2. pladsen, fanfare til vinderen og så fest.
+    var sid = S.sid, still = function () { return S.phase === 'final' && S.sid === sid; };
+    Sound.music(null); drums = Sound.hit('trommer', { v: .6 });
+    if (ps[2]) Sound.hit('plads', { v: .6, at: 1.1 }); if (ps[1]) Sound.hit('plads', { v: .7, rate: 1.122, at: 3.5 });
+    setTimeout(function () { if (still()) Sound.hit('fanfare', { v: .85 }); }, 6300);
+    setTimeout(function () { if (still()) Sound.music('vinder'); }, 8900);
+    [1000, 3400, 6400, 7000, 7700].forEach(function (ms) { setTimeout(function () { if (S.phase === 'final') Scene.boom(); }, ms); });
+    setTimeout(function () { if (S.phase === 'final') { Scene.finale(true); confetti(); } }, 6300);
+  }
+  var conf = document.getElementById('conf'), run = 0;
+  function confetti() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    var c = conf.getContext('2d'), W = conf.width = 960, H = conf.height = 540, id = ++run, cols = ['#ffc94a', '#ff7a66', '#f7a8d0', '#8fd0ff', '#fff6e6'], b = [];
+    for (var i = 0; i < 110; i++) b.push({ x: Math.random() * W, y: -Math.random() * H * 1.5, v: 1 + Math.random() * 1.6, r: Math.random() * 6, s: 5 + Math.random() * 6, c: cols[i % 5] });
+    conf.hidden = false; var t0 = Date.now();
+    (function f() {
+      if (id !== run) return;
+      c.clearRect(0, 0, W, H); var more = Date.now() - t0 < 40000, any = false;
+      b.forEach(function (p) {
+        p.y += p.v; p.r += .05; if (p.y > H + 10 && more) p.y = -10; if (p.y < H) any = true;
+        c.save(); c.translate(p.x + Math.sin(p.r) * 14, p.y); c.rotate(p.r); c.fillStyle = p.c; c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); c.restore();
+      });
+      if (any || more) requestAnimationFrame(f); else conf.hidden = true;
+    })();
+  }
+  function draw() {
+    if (!S || S.phase !== 'final') { run++; conf.hidden = true; Scene.finale(false); }
+    var on = !!S && S.phase !== 'lobby' && S.phase !== 'final'; Scene.calm(on); Scene.show(on ? S.qi : -1);
+    music();
+    if (!S || S.phase === 'lobby') lobby();
+    else if (S.phase === 'question' || S.phase === 'reveal') question();
+    else if (S.phase === 'score') score(); else final();
+  }
+  function tick() {
+    if (!S || S.phase !== 'question' || !$('.time b')) return;
+    var now = F.now(), read = now < S.startAt, left = Math.max(0, S.endsAt - now);
+    $('.opts').className = 'opts' + (read ? ' wait' : '');
+    $('.time b').textContent = read ? 'Læs med' : Math.ceil(left / 1000) || 'Tid!';
+    document.body.classList.toggle('hurry', !read && left > 0 && left <= 7000);
+    Quiz.setClock(stage, read ? 1 : left / (S.endsAt - S.startAt));
+  }
+  var F = Quiz.follow([], function (s) { S = s; draw(); }, function (up) { online = up; });
+  setInterval(function () {
+    var o = document.getElementById('off');
+    o.hidden = online && F.host(); snd.hidden = !Sound.possible || Sound.on(); if (!snd.hidden && document.activeElement !== snd) snd.focus();
+    o.textContent = online ? 'Styringssiden er ikke åben. Værten skal åbne den, før spillet kan køre.' : 'Forbindelsen er væk. Prøver igen.';
+  }, 500);
+  setInterval(tick, 100); draw();
+})();
+</script></body></html>
