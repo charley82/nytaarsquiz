@@ -37,9 +37,34 @@ var KIDS = [
   { k: 'Lort', q: 'Hvilket dyr laver firkantede lorte?', a: ['Vombatten', 'Elefanten', 'Pingvinen', 'Hamsteren'], f: 'Vombatten bor i Australien, og dens lorte ligner små terninger. Helt sandt!' }
 ];
 
+// Den frække quiz: 20 sjove og lidt frække spørgsmål.
+var CHEEKY = [
+  { k: 'Prutter', q: 'Hvor mange gange prutter et menneske typisk på en dag?', a: ['Omkring 14', 'Højst 1', 'Omkring 100', 'Omkring 500'], f: 'Og alligevel er det altid en anden, der har gjort det.' },
+  { k: 'Sprog', q: 'Hvad betyder det svenske ord "rolig"?', a: ['Sjov', 'Stille', 'Fuld', 'Nøgen'], f: 'Så en rolig fest i Sverige kan godt være ret vild.' },
+  { k: 'Uden tøj', q: 'Hvad kalder man en, der helst slapper af helt uden tøj?', a: ['Naturist', 'Turist', 'Florist', 'Solist'], f: 'Det kræver mod og en god solcreme.' },
+  { k: 'Tis', q: 'Hvad hedder den berømte statue af en tissende dreng i Bruxelles?', a: ['Manneken Pis', 'Pis de Paris', 'Tisserman', 'Lille Splash'], f: 'Han har over 1.000 kostumer, men tisser stadig offentligt.' },
+  { k: 'Skotland', q: 'Hvad har en skotte ifølge traditionen på under sin kilt?', a: ['Ingenting', 'Badebukser', 'Lange underhylere', 'Strømpebukser'], f: 'Pas på i blæsevejr!' },
+  { k: 'Køer', q: 'Hvordan slipper det meste af koens metangas ud?', a: ['Den bøvser', 'Den prutter', 'Den nyser', 'Den sveder'], f: 'Koen har fået skyld for at prutte. Den er bare dårligt opdraget ved bordet.' },
+  { k: 'Musik', q: 'Hvilken dansk gruppe hittede med Barbie Girl?', a: ['Aqua', 'Toy-Box', 'Shu-bi-dua', 'Gasolin’'], f: 'Nu har alle den på hjernen. Undskyld.' },
+  { k: 'Dyr', q: 'Hvad gør nogle hanpandaer, når de tisser op ad et træ?', a: ['Står på hænder', 'Lukker øjnene', 'Klapper', 'Synger'], f: 'Jo højere stråle, jo større ser pandaen ud. Prøv det ikke hjemme.' },
+  { k: 'Kaffe', q: 'Hvad har bønnerne i den dyre kaffe kopi luwak været igennem?', a: ['Et dyrs tarme', 'En vulkan', 'En vaskemaskine', 'En kirkeklokke'], f: 'Desmerkatten spiser bærrene og skider bønnerne ud. Velbekomme!' },
+  { k: 'Kys', q: 'Hvilken plante skal man kysse under til jul?', a: ['Mistelten', 'Rosenkål', 'Kristtorn', 'Julestjerne'], f: 'Misteltenen er en snylter. Lidt ligesom gæsten, der aldrig har øl med.' },
+  { k: 'Kroppen', q: 'Hvor sidder kroppens største muskel?', a: ['I numsen', 'I låret', 'I ryggen', 'I munden'], f: 'I sidder lige nu alle sammen på jeres største muskel.' },
+  { k: 'Film', q: 'Hvordan vil James Bond have sin martini?', a: ['Rystet, ikke rørt', 'Rørt, ikke rystet', 'Med sugerør', 'Uden alkohol'], f: 'Han skal jo køre bil bagefter. Dårlig idé, James!' },
+  { k: 'Lort', q: 'Hvad gør flodhesten, når den skider?', a: ['Spreder det med halen', 'Graver et hul', 'Løber baglæns', 'Gemmer sig'], f: 'Halen virker som en propel. Stå aldrig bag en flodhest!' },
+  { k: 'Champagne', q: 'Hvad gør man, når man sabrerer?', a: ['Åbner champagne med sabel', 'Danser på bordet', 'Drikker af en sko', 'Kysser værten'], f: 'Det ser sejt ud, lige til nogen skal feje glasskår op.' },
+  { k: 'Dyr', q: 'Hvem bliver gravid hos søhestene?', a: ['Hannen', 'Hunnen', 'Bedstemor', 'Ingen, de køber dem'], f: 'Han kan føde flere hundrede unger på én gang. Respekt!' },
+  { k: 'Parfume', q: 'Hvor kommer ambra fra, som er blevet brugt i dyr parfume?', a: ['Kaskelothvalens tarme', 'Kamelens sved', 'Rosens rødder', 'Bjørnens ører'], f: 'Så dufter tante lidt af hval, er det måske med vilje.' },
+  { k: 'Musik', q: 'Hvem vandt Eurovision for Danmark i år 2000?', a: ['Olsen Brothers', 'Aqua', 'Emmelie de Forest', 'Hot Eyes'], f: 'Fly on the Wings of Love. Nu skal alle synge med!' },
+  { k: 'Dyr', q: 'Hvad har en almindelig snegl tusindvis af?', a: ['Tænder', 'Øjne', 'Ben', 'Kærester'], f: 'De er bittesmå og sidder på tungen. Snegle kysser sikkert elendigt.' },
+  { k: 'Nytår', q: 'Hvad gør du med en raket, der ikke gik af?', a: ['Holder dig langt væk', 'Tænder den igen', 'Kigger ned i den', 'Tager den med i seng'], f: 'Rør ikke en fuser, heller ikke i morgen. Den kan stadig gå af.' },
+  { k: 'I morgen', q: 'Hvad er det eneste, der helt sikkert kurerer tømmermænd?', a: ['Tid', 'En øl mere', 'Rå æg', 'Kold pizza'], f: 'Kold pizza hjælper ikke, men den smager bedst. Godt nytår!' }
+];
+
 // Quizzerne, som værten kan vælge imellem på styringssiden.
 // read = sekunder til at læse spørgsmålet, før svarene kommer frem.
 var QUIZZES = [
   { id: 'alle', name: 'Nytårsquizzen', about: 'For alle aldre', read: CFG.readSeconds, list: QUESTIONS },
+  { id: 'fraek', name: 'Den frække quiz', about: 'Sjov og lidt fræk', read: CFG.readSeconds, list: CHEEKY },
   { id: 'born', name: 'Børnequizzen', about: 'Sjov for børn', read: CFG.readSeconds + 3, list: KIDS }
 ];
