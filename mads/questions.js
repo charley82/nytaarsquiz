@@ -85,11 +85,26 @@ var ADULTS = [
   { k: 'Vigtigst', q: 'Hvad skal der altid være styr på, før man hopper i kanen sammen?', a: ['Samtykke', 'Stearinlys', 'Barry White', 'Rene lagner'], f: 'Et ja er det frækkeste, der findes. Godt nytår!' }
 ];
 
+// Megasjov: 10 helt tossede spørgsmål, som alle er sande.
+var MEGA = [
+  { k: 'Konger', q: 'Hvilken dansk konge er Bluetooth opkaldt efter?', a: ['Harald Blåtand', 'Erik Ladekabel', 'Gorm den Trådløse', 'Christian den Opladte'], f: 'Det er rigtigt! Logoet er hans forbogstaver i runer.' },
+  { k: 'Krig', q: 'Hvilket dyr tabte Australien en krig mod i 1932?', a: ['Emuer', 'Koalaer', 'Får', 'Guldfisk'], f: 'Soldater med maskingeværer mod store fugle. Fuglene vandt.' },
+  { k: 'Sport', q: 'Hvad vinder man ved VM i konebæring i Finland?', a: ['Konens vægt i øl', 'En ny kone', 'En skilsmisse', 'Rygmassage'], f: 'Pludselig er det helt fint, at hun tog to gange kransekage.' },
+  { k: 'Høns', q: 'Hvor længe levede hanen Mike uden hoved?', a: ['18 måneder', '18 sekunder', '18 minutter', '18 timer'], f: 'Han turnerede som stjerne i USA. Mange klarer sig ellers fint uden hoved nytårsnat.' },
+  { k: 'Danmark', q: 'Hvilken af de her danske byer findes rigtigt?', a: ['Tarm', 'Prutlev', 'Bøvserup', 'Numseballe'], f: 'Tarm ligger i Vestjylland. Ja, man kan godt sidde fast i Tarm.' },
+  { k: 'Skotland', q: 'Hvad er Skotlands nationaldyr?', a: ['Enhjørningen', 'Fåret', 'Søuhyret', 'En våd hund'], f: 'Et helt land blev enige om et dyr, der ikke findes. Whisky forklarer meget.' },
+  { k: 'Politik', q: 'Hvem var i mange år æresborgmester i byen Talkeetna i Alaska?', a: ['En kat', 'En elg', 'En snemand', 'En los med slips'], f: 'Katten hed Stubbs og sov sig igennem hele sin tid på posten.' },
+  { k: 'Flyvning', q: 'Hvad fløj Larry Walters næsten 5 kilometer op i luften med i 1982?', a: ['En havestol med balloner', 'En paraply', 'En kæmpe raket', 'To meget sure måger'], f: 'Han havde en luftbøsse med til at skyde ballonerne i stykker. Og så tabte han den.' },
+  { k: 'Tyve', q: 'Hvilken mad bliver ofte kaldt verdens mest stjålne?', a: ['Ost', 'Rosenkål', 'Rugbrød', 'Torskerogn'], f: 'Ingen har nogensinde stjålet en rosenkål med vilje.' },
+  { k: 'Militær', q: 'Hvad er generalmajor Nils Olav i den norske garde?', a: ['En pingvin', 'En robot', 'En sæl', 'Et rensdyr'], f: 'Han bor i en zoo i Edinburgh, er slået til ridder og lugter af fisk.' }
+];
+
 // Quizzerne, som værten kan vælge imellem på styringssiden.
 // read = sekunder til at læse spørgsmålet, før svarene kommer frem.
 var QUIZZES = [
   { id: 'alle', name: 'Nytårsquizzen', about: 'For alle aldre', read: CFG.readSeconds, list: QUESTIONS },
   { id: 'fraek', name: 'Den frække quiz', about: 'Sjov og lidt fræk', read: CFG.readSeconds, list: CHEEKY },
+  { id: 'mega', name: 'Megasjov', about: 'Tosset, men sandt', read: CFG.readSeconds + 1, list: MEGA },
   { id: 'born', name: 'Børnequizzen', about: 'Sjov for børn', read: CFG.readSeconds + 3, list: KIDS },
   { id: 'voksen', name: 'Kun for voksne', about: 'Rigtig fræk', read: CFG.readSeconds, list: ADULTS }
 ];
